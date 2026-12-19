@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5WZrfCAP0072XdN//MHc+gXuZy45Arql357uMRhMsUU='; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ab9PAVsgInmr+q7PWASgBL5O90ztsyOkkGLJiVdwtH8='; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CFG 2.0 · AGY Paper 工作台</title>
 <style>
@@ -275,7 +275,18 @@ a{color:var(--l2)}
 @media(max-width:1190px){.tab-status{display:none}.split-grid{grid-template-columns:minmax(0,1.6fr) minmax(244px,1fr)}.workspace{grid-template-columns:240px minmax(0,1fr)}}
 @media(max-width:880px){.workspace{grid-template-columns:1fr}.sidebar{width:auto}.split-grid,.pair{grid-template-columns:minmax(0,1fr)}.diagram-area .svg-stage{height:420px}.rh-badges{display:none}.tab-body{padding:9px}.topbar{padding:6px 10px}.tabs-bar{padding:5px}.brand-sub{display:none}.sidebar{width:auto}}
 @media(max-width:650px){.app-shell{height:auto;min-height:100vh;overflow:visible}.workspace,.main-shell,.main-layout{display:block}.sidebar{width:100%;max-height:38vh;overflow:auto}.challenge-list{min-height:112px}.tab-body{min-height:440px;overflow:visible}.source-panel .source{max-height:62vh}.topbar{align-items:flex-start;gap:6px}.top-controls{width:100%}#searchInput{flex:1;width:90px}.main-pane{overflow:visible}.tabs-list{gap:0}}
-.svg-stage{overflow:auto;cursor:grab}.svg-stage.panning{cursor:grabbing;user-select:none}.svg-stage .tree-node-g:focus-visible{outline:2px solid #0f766e}.source-panel{min-width:0}</style>
+.svg-stage{overflow:auto;cursor:grab}.svg-stage.panning{cursor:grabbing;user-select:none}.svg-stage .tree-node-g:focus-visible{outline:2px solid #0f766e}.source-panel{min-width:0}
+.source-delta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;border:1px solid var(--border);background:var(--border);border-radius:8px;margin-bottom:10px;overflow:hidden}
+.source-delta>div{min-width:0;background:#fff6f1;color:#943b12}
+.source-delta>div+div{background:#eefaf6;color:#106a60}
+.source-delta h4{margin:0;padding:7px 12px 4px;font:600 12px/1.5 var(--sans)}
+.source-delta section{max-height:106px;overflow:auto}
+.source-delta .source{background:none;overflow:visible;padding:0 0 6px}
+.source-delta .line{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;padding:0 12px 0 4.7em;text-indent:-4.7em}
+.source-delta .line b{color:inherit;opacity:.7;text-indent:0}
+.inspector-bar .source-delta{border:0;margin:0;border-radius:0}
+@media(max-width:860px){.source-delta{grid-template-columns:minmax(0,1fr)}#tabStatus{flex-wrap:wrap}}
+</style>
 </head>
 <body>
 
@@ -420,7 +431,34 @@ a{color:var(--l2)}
     const byId=new Map(v.nodes.map(n=>[n.id,n]));
     const treeNodes=v.nodes.filter(n=>(n.level!==4||state.showL4||(!state.hideAllParams&&byId.get(n.parentId)?.level===2))&&n.scope.every(k=>state.expandedMotifNodes.has(k)))
         .map(n=>n.motifKey?{...n,isExpandedMotif:state.expandedMotifNodes.has(n.motifKey)}:n);
-    return {treeNodes,flowBlocks:v.blocks,flowFrames:v.frames,flowEdges:v.edges,view:v};
+    // Only group existing compiler block IDs for display. Keep all external edges.
+    const owners=new Map(v.nodes.filter(n=>n.motifKey).map(n=>[n.motifKey,n]));
+    const hidden=n=>owners.get(n?.scope.find(k=>!state.expandedMotifNodes.has(k)));
+    const aliases=new Map(), groups=new Map(), flowBlocks=[];
+    for(const b of v.blocks){
+      const group=hidden(byId.get(b.treeId));
+      if(!group){flowBlocks.push(b);aliases.set(b.id,b.id);continue;}
+      if(!groups.has(group.id)){
+        const agg={id:b.id,treeId:group.id,kind:"motif",padTop:b.padTop,title:group.title,sub:group.badge,count:0};
+        groups.set(group.id,agg);flowBlocks.push(agg);
+      }
+      const agg=groups.get(group.id);agg.count++;aliases.set(b.id,agg.id);
+    }
+    if(!groups.size)return {treeNodes,flowBlocks:v.blocks,flowFrames:v.frames,flowEdges:v.edges,view:v};
+    for(const b of groups.values())b.sub+=" · "+b.count+" 个节点";
+    const flowFrames=v.frames.filter(f=>!hidden(byId.get(f.treeId))).map(f=>({...f,blockIds:[...new Set(f.blockIds.map(id=>aliases.get(id)))]}));
+    const flowEdges=[],seen=new Set();
+    for(const e of v.edges){
+      const from=aliases.get(e.from),to=aliases.get(e.to);
+      if(from===to&&e.from!==e.to)continue;
+      const edge={...e,from,to},key=JSON.stringify(edge);
+      if(!seen.has(key)){seen.add(key);flowEdges.push(edge);}
+    }
+    // A folded call already owns the internal residual. Avoid drawing a second add on its input.
+    const folded=new Set(Array.from(groups.values(),b=>b.id));
+    const paths=new Set(flowEdges.filter(e=>e.kind==="normal").map(e=>e.from+">"+e.to));
+    const visible=flowEdges.filter(e=>!(e.kind==="skip"&&folded.has(e.to)&&paths.has(e.from+">"+e.to)));
+    return {treeNodes,flowBlocks,flowFrames,flowEdges:visible,view:v};
   }
   function textFit(s,limit){
     let out="",w=0;
@@ -661,12 +699,36 @@ a{color:var(--l2)}
     <div class="catalogue">${list||"没有匹配项。"}</div>`;
     $("manifestTools").innerHTML=(r.declared?copyBtn("ctx","复制本地 Context"):btn("选取当前配置",'data-action="choose"'))+copyBtn("manifest",`复制 Context 清单 (${picked.size})`)+(picked.size?btn("清空",'data-action="empty"'):"");
   }
+  function sourceChanges(r,v,sel){
+    const d=r.changeSpans, no={html:"",changed:()=>false};
+    const key=v===r.view?"view":"rawView";
+    if(!d?.[key]?.length)return no;
+    const side=d.ids.indexOf(r.id), j=2*side;
+    const entries=[...DATA.trials,...(DATA.authorModels||DATA.nativeCases||[]),...(DATA.authorVariants||[])];
+    const docs=d.ids.map(id=>entries.find(t=>t.id===id)?.[key]);
+    if(side<0||docs.some(t=>!t))return no;
+    const changed=i=>d[key].some(s=>s[j]<i&&i<=s[j+1]);
+    const hit=d[key].filter(s=>sel.id==="root"||Math.max(s[j],sel.lines[0]-1)<Math.min(s[j+1],sel.lines[1]));
+    if(!hit.length)return {html:"",changed};
+    const cols=docs.map((doc,i)=>{
+      const lines=doc.source.split("\n");
+      const title=i===0?"修改前":"修改后";
+      const label=(r.pair?.[i]?.label||"");
+      const chunks=hit.map(s=>{
+        const [lo,hi]=s.slice(2*i,2*i+2);
+        return lo===hi?"":sourceHTML(lines.slice(lo,hi).join("\n"),()=>false,lo);
+      }).join("");
+      return '<div><h4>'+title+(label?' · '+esc(label):'')+'</h4><section>'+(chunks||'<span class="mini">　该处无源码</span>')+'</section></div>';
+    });
+    return {html:'<div class="source-delta">'+cols.join("")+'</div>',changed};
+  }
   function renderTabBody(r,c){
     const v=c.view;
     const host=r.trial;
     const sel=c.treeNodes.find(n=>n.id===state.selectedNodeId)||c.treeNodes[0];
     const box=$("tabContent");
     const inRange=i=>i>=sel.lines[0]&&i<=sel.lines[1];
+    const delta=["diagram","json"].includes(state.activeTab)?sourceChanges(r,v,sel):null;
     $("tabStatus").innerHTML=variants(r);
     if(state.activeTab==="diagram"){
       const lines=v.source.split("\n");
@@ -680,10 +742,10 @@ a{color:var(--l2)}
        <span class="muted">${sel.scope.length?"调用处 · ":""}第 ${lo}${lo===hi?"":"–"+hi} 行</span>
        ${sel.motifKey?btn(sel.isExpandedMotif?"合起":"拆一层",`data-toggle-motif="${esc(sel.motifKey)}"`):""}</div>
        <div class="toolbar">${diffLabel(r)?badge(diffLabel(r),"tag-l3"):""}${btn("定位 JSON",'data-go="json"')}${copyBtn("json","复制源码")}</div></div>
-       ${sourceHTML(lines.slice(lo-1,hi).join("\n"),()=>false,lo-1)}</div>`;
+       ${delta.html||sourceHTML(lines.slice(lo-1,hi).join("\n"),delta.changed,lo-1)}</div>`;
     }else if(state.activeTab==="json"){
       box.innerHTML=`<div class="toolbar" style="margin-bottom:8px">${switcher(r)}${diffLabel(r)?badge(diffLabel(r),"tag-l3"):""}</div>`+
-        sourcePanel("CFG 2.0",v.source,"json","SHA-256  "+v.source_sha256,(i,t)=>sel.id!=="root"?inRange(i):Boolean((host&&t.includes('"blocks"'))||(r.edit&&t.includes('"params":{"'+r.edit.field+'":'))))+
+        delta.html+sourcePanel("CFG 2.0",v.source,"json","SHA-256  "+v.source_sha256,i=>sel.id!=="root"?inRange(i):delta.changed(i))+
         (r.normalized?`<details style="margin-top:10px"><summary>正规化结果</summary>${sourcePanel("原语表示",pretty(r.normalized),"normalized")}</details>`:"");
     }else if(state.activeTab==="python"){
       const generated=r.status==="executable";
@@ -718,7 +780,10 @@ a{color:var(--l2)}
     const r=getActiveRecord();
     if(!keep||["motifs","context"].includes(state.activeTab)||(!hasHost(r)&&["trainer","val"].includes(state.activeTab)))state.activeTab="diagram";
     // Open the first tier of runnable examples to show the decisions immediately.
-    if(r.status==="executable")for(const n of r.view.nodes)if(n.motifKey&&!n.scope.length)state.expandedMotifNodes.add(n.motifKey);
+    if(r.status==="executable"){
+      const calls=r.view.nodes.filter(n=>n.motifKey&&!n.scope.length);
+      if(calls.length===1)state.expandedMotifNodes.add(calls[0].motifKey);
+    }
     state.tokenSession=false;$("tabContent").scrollTop=0;
   }
   function renderAll(){
@@ -806,7 +871,7 @@ a{color:var(--l2)}
       state.selectedNodeId=d.nodeId;
       const n=v.nodes.find(n=>n.id===d.nodeId);
       if(n)for(const k of n.scope)state.expandedMotifNodes.add(k);
-      if(n&&n.scope.length)state.collapsedIds.clear();
+      if(n&&(n.scope.length||b.closest("#topology")))state.collapsedIds.clear();
       if(n?.level===3&&!state.showL4&&v.nodes.some(t=>t.level===4&&t.parentId===n.id)){state.showL4=true;state.hideAllParams=false;}
     }else if(d.example||d.hit){
       reset();
