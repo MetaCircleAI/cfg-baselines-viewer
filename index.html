@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zbgcKqzg63Ok2HqQeo73/ntncCg8PzcWOu/tYAdSaiw='; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dHsiXGGJMm1JFFc4Hy6aFIF3zCRYnCA/YxeBnspO000='; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CFG 2.0 · AGY Paper 工作台</title>
 <style>
@@ -275,7 +275,7 @@ a{color:var(--l2)}
 @media(max-width:1190px){.tab-status{display:none}.split-grid{grid-template-columns:minmax(0,1.6fr) minmax(244px,1fr)}.workspace{grid-template-columns:240px minmax(0,1fr)}}
 @media(max-width:880px){.workspace{grid-template-columns:1fr}.sidebar{width:auto}.split-grid,.pair{grid-template-columns:minmax(0,1fr)}.diagram-area .svg-stage{height:420px}.rh-badges{display:none}.tab-body{padding:9px}.topbar{padding:6px 10px}.tabs-bar{padding:5px}.brand-sub{display:none}.sidebar{width:auto}}
 @media(max-width:650px){.app-shell{height:auto;min-height:100vh;overflow:visible}.workspace,.main-shell,.main-layout{display:block}.sidebar{width:100%;max-height:38vh;overflow:auto}.challenge-list{min-height:112px}.tab-body{min-height:440px;overflow:visible}.source-panel .source{max-height:62vh}.topbar{align-items:flex-start;gap:6px}.top-controls{width:100%}#searchInput{flex:1;width:90px}.main-pane{overflow:visible}.tabs-list{gap:0}}
-</style>
+.svg-stage{overflow:auto;cursor:grab}.svg-stage.panning{cursor:grabbing;user-select:none}.svg-stage .tree-node-g:focus-visible{outline:2px solid #0f766e}.source-panel{min-width:0}</style>
 </head>
 <body>
 
@@ -563,13 +563,18 @@ a{color:var(--l2)}
 
   const $=id=>document.getElementById(id);
   const cats={nlp_lm:"语言",tabular_general:"表格",vision_2d:"视觉",bio_seq:"序列",quant_finance:"量化",time_series:"时序",ai4science_pde:"科学计算",robotics_vla:"具身",generative_diffusion:"生成",trial:"固定宿主",module:"模块",architecture:"整网",reference:"示例"};
-  const allRows=()=>[...DATA.trials,...(DATA.nativeCases||[]),...DATA.examples,DATA.reference,...DATA.records];
+  const allRows=()=>[...DATA.trials,...(DATA.authorModels||DATA.nativeCases||[]),...(DATA.importCases||[]),...DATA.examples,DATA.reference,...DATA.records];
   const library=()=>DATA.motifReport.per_motif_stats;
-  const getActiveRecord=()=>allRows().find(r=>r.id===state.activeId)||DATA.trials[0];
+  const getActiveRecord=()=>[...allRows(),...(DATA.authorVariants||[])].find(r=>r.id===state.activeId)||DATA.trials[0];
   const hasHost=r=>Boolean(r.trial);
   const showName=r=>r.status==="executable"?r.name:r.id+" · "+r.name;
   const pretty=x=>JSON.stringify(x,null,2);
   const dict=new Map();
+  const definitions=r=>r.declared||r.active.map(k=>dict.get(k));
+  const diffLabel=r=>r.edit?r.edit.field+"  "+r.edit.before+" → "+r.edit.after:r.trial?"blocks  2 → 3":"";
+  const evidenceLabel=r=>r.imported?"静态导入 · 对拍通过":r.dom==="author"?(r.verification?.direct_author_comparison===false?"改参执行 · 3 种子":"作者对拍 · 3 种子"):statusText[r.status];
+  const sessionFor=r=>r.groupKey?DATA.authorSessions[r.groupKey]:r.trial?DATA.session:null;
+
   const picked=new Set();
   const pickManifest=()=>({motifs:[...picked],versions:Object.fromEntries([...picked].map(k=>[k,dict.get(k).version]))});
   const badge=(txt,cls="")=>`<span class="tag ${cls}">${esc(txt)}</span>`;
@@ -584,7 +589,7 @@ a{color:var(--l2)}
     });
   }
   function renderSidebar(){
-    const groups=[["all","全部"],["trial","固定宿主"],["author","作者对拍"],["architecture","整网 "+DATA.meta.library.registered.architecture],["module","模块 "+DATA.meta.library.registered.module],["archive","归档 "+DATA.records.length]];
+    const groups=[["all","全部"],["trial","固定宿主"],["author","作者对拍"],...(DATA.importCases?.length?[["import","Python 导入"]]:[]),["architecture","整网 "+DATA.meta.library.registered.architecture],["module","模块 "+DATA.meta.library.registered.module],["archive","归档 "+DATA.records.length]];
     $("domainBar").innerHTML=groups.map(([tag,label])=>`<button type="button" class="dom-chip ${state.domainFilter===tag?"active":""}" data-dom="${tag}">${label}</button>`).join("")+
       `<select aria-label="归档类别" id="archiveDomain" class="dom-chip"><option value="archive">按类别</option>${Object.entries(DATA.summary.domains).map(([id,num])=>`<option value="${esc(id)}" ${state.domainFilter===id?"selected":""}>${esc(cats[id]||id)} · ${num}</option>`).join("")}</select>`;
     const mf=$("motifFilterBanner");
@@ -595,7 +600,7 @@ a{color:var(--l2)}
     $("challengeList").innerHTML=shown.map(r=>{
       const count=Object.values(r.motifs).reduce((a,b)=>a+b,0);
       const live=r.status==="executable";
-      return `<button type="button" class="ch-card ${state.activeId===r.id?"active":""}" data-recid="${esc(r.id)}">
+      return `<button type="button" class="ch-card ${(state.activeId===r.id||r.pair?.some(k=>k.id===state.activeId))?"active":""}" data-recid="${esc(r.id)}">
        <div class="ch-card-top"><span class="ch-title">${esc(showName(r))}</span>
        ${live?badge("CPU","tag-ok"):count?badge("× "+count,"tag-motif"):""}</div>
        <div class="ch-meta"><span>${esc(live?r.fam:cats[r.dom]||r.dom)}</span><span>${esc(r.shortPath.slice(-24))}</span></div>
@@ -606,7 +611,7 @@ a{color:var(--l2)}
     $("summary").textContent=`AGY Paper · ${DATA.meta.library.total} 个 Motif · ${DATA.records.length.toLocaleString()} 份归档`;
     $("recTitle").textContent=showName(r);
     $("recDesc").textContent=r.path;
-    $("recBadges").innerHTML=badge(r.dom==="author"?"作者对拍 · 3 种子":statusText[r.status],r.status==="executable"?"tag-ok":"tag-l1")+
+    $("recBadges").innerHTML=badge(evidenceLabel(r),r.status==="executable"?"tag-ok":"tag-l1")+
       (r.verification?badge(r.verification.parameters.toLocaleString()+" 参数","tag-l2"):"")+
       (r.active.length?btn("Context · "+r.active.length,'data-go="context"'):"");
   }
@@ -618,6 +623,7 @@ a{color:var(--l2)}
     return `<div class="panel-card source-panel"><div class="panel-head"><span>${esc(title)}</span>${key?copyBtn(key):""}</div>${sourceHTML(code,active)}${foot?`<div class="foot">${esc(foot)}</div>`:""}</div>`;
   }
   function variants(r){
+    if(r.pair)return r.pair.map(t=>btn(t.label,`data-recid="${esc(t.id)}"`,r.id===t.id)).join("");
     if(!r.trial)return "";
     return DATA.trials.map(t=>btn(`${t.trial.blocks} 层`,`data-recid="${t.id}"`,r.id===t.id)).join("");
   }
@@ -625,13 +631,13 @@ a{color:var(--l2)}
     if(!r.rawView)return "";
     return btn("Motif",'data-view="1"',state.useMotifView)+btn("展开源码",'data-view="0"',!state.useMotifView);
   }
-  function currentSymbols(r){return r.trial&&state.tokenSession?DATA.session:graph(r).symbols;}
+  function currentSymbols(r){return sessionFor(r)&&state.tokenSession?sessionFor(r):graph(r).symbols;}
   function renderTokens(r){
     const set=currentSymbols(r);
     function token(v){return `<span class="token ${v==="←"?"pop":v==="↵"?"eol":v.endsWith("→")?"open":""}">${esc(v)}</span>`;}
     return `<div class="panel-card"><div class="panel-head"><div class="toolbar">${set.count.toLocaleString()} 个协议符号
-      ${r.trial?btn("当前源码",'data-stream="0"',!state.tokenSession)+btn("两次试验 · 共用 Context",'data-stream="1"',state.tokenSession):""}</div>${copyBtn("tokens","复制序列")}</div>
-      <div class="panel-legend">左列是起始下标。↵ 占一个符号，缩进和屏幕换行不计。← 紧接末值。${r.trial&&state.tokenSession?"共享定义只编码一次。":"这里显示当前源码，定义由 Context 引入。"}</div>
+      ${sessionFor(r)?btn("当前源码",'data-stream="0"',!state.tokenSession)+btn("两次试验 · 共用 Context",'data-stream="1"',state.tokenSession):""}</div>${copyBtn("tokens","复制序列")}</div>
+      <div class="panel-legend">左列是起始下标。↵ 占一个符号，缩进和屏幕换行不计。← 紧接末值。${sessionFor(r)&&state.tokenSession?"共享定义只编码一次。":"这里显示当前源码，定义由 Context 引入。"}</div>
       <div class="tokens">${set.rows.map(line=>{
         const cut=line.suffix??line.tokens.length;
         return `<div class="token-row"><i>${line.start}</i><span style="width:${line.indent*13}px"></span>${line.tokens.slice(0,cut).map(token).join("")}<span class="tight">${line.tokens.slice(cut).map(token).join("")}</span></div>`;
@@ -653,7 +659,7 @@ a{color:var(--l2)}
     $("libraryBody").innerHTML=`<div class="toolbar" style="margin:8px 0">${["all","architecture","module","fragment","legacy","operator"].map(k=>btn(k==="all"?"全部 "+all.total:kinds[k]+" "+all.registered[k],`data-group="${k}"`,state.group===k)).join("")}
     ${state.libraryLabel?btn(state.libraryLabel+" ×",'data-label=""',true):""}<span class="muted">${items.length} 项</span></div>
     <div class="catalogue">${list||"没有匹配项。"}</div>`;
-    $("manifestTools").innerHTML=btn("选取当前配置",'data-action="choose"')+copyBtn("manifest",`复制 Context 清单 (${picked.size})`)+(picked.size?btn("清空",'data-action="empty"'):"");
+    $("manifestTools").innerHTML=(r.declared?copyBtn("ctx","复制本地 Context"):btn("选取当前配置",'data-action="choose"'))+copyBtn("manifest",`复制 Context 清单 (${picked.size})`)+(picked.size?btn("清空",'data-action="empty"'):"");
   }
   function renderTabBody(r,c){
     const v=c.view;
@@ -668,22 +674,23 @@ a{color:var(--l2)}
       box.innerHTML=`<div class="split-grid diagram-area">
        <div class="panel-card"><div class="panel-head"><span>决策树</span><div class="toolbar">${switcher(r)}${copyBtn("mermaid","复制 Mermaid")}</div></div>
        <div class="svg-stage" id="decision">${renderTreeSvg(c.treeNodes)}</div></div>
-       <div class="panel-card"><div class="panel-head"><span>拓扑流</span><span class="mini">${r.verification?esc(r.verification.input.join("×")+" → "+r.verification.output.join("×")):"展开结构"}</span></div>
+       <div class="panel-card"><div class="panel-head"><span>拓扑流</span><span class="mini">${r.verification?esc(r.verification.input.join("×")+" → "+r.verification.output.join("×")):r.imported?esc("输入 "+r.imported.shape.join("×")):"展开结构"}</span></div>
        <div class="svg-stage" id="topology">${renderCircuitSvg(c.flowBlocks,c.flowFrames,c.flowEdges)}</div></div></div>
        <div class="inspector-bar"><div class="panel-head"><div class="toolbar">${badge(sel.badge,sel.level===5?"tag-motif":"tag-l2")}<strong>${esc(sel.title)}</strong>
        <span class="muted">${sel.scope.length?"调用处 · ":""}第 ${lo}${lo===hi?"":"–"+hi} 行</span>
        ${sel.motifKey?btn(sel.isExpandedMotif?"合起":"拆一层",`data-toggle-motif="${esc(sel.motifKey)}"`):""}</div>
-       <div class="toolbar">${host?badge("blocks  2 → 3","tag-l3"):""}${btn("定位 JSON",'data-go="json"')}${copyBtn("json","复制源码")}</div></div>
+       <div class="toolbar">${diffLabel(r)?badge(diffLabel(r),"tag-l3"):""}${btn("定位 JSON",'data-go="json"')}${copyBtn("json","复制源码")}</div></div>
        ${sourceHTML(lines.slice(lo-1,hi).join("\n"),()=>false,lo-1)}</div>`;
     }else if(state.activeTab==="json"){
-      box.innerHTML=`<div class="toolbar" style="margin-bottom:8px">${switcher(r)}${host?badge("blocks  2 → 3 · 其余字段一致","tag-l3"):""}</div>`+
-        sourcePanel("CFG 2.0",v.source,"json","SHA-256  "+v.source_sha256,(i,t)=>sel.id!=="root"?inRange(i):Boolean(host&&t.includes('"blocks"')))+
+      box.innerHTML=`<div class="toolbar" style="margin-bottom:8px">${switcher(r)}${diffLabel(r)?badge(diffLabel(r)+" · 单字段修改","tag-l3"):""}</div>`+
+        sourcePanel("CFG 2.0",v.source,"json","SHA-256  "+v.source_sha256,(i,t)=>sel.id!=="root"?inRange(i):Boolean((host&&t.includes('"blocks"'))||(r.edit&&t.includes('"params":{"'+r.edit.field+'":'))))+
         (r.normalized?`<details style="margin-top:10px"><summary>正规化结果</summary>${sourcePanel("原语表示",pretty(r.normalized),"normalized")}</details>`:"");
     }else if(state.activeTab==="python"){
       const generated=r.status==="executable";
       box.innerHTML=(r.generated?sourcePanel("生成的 candidate.py · 仅静态编译",r.generated,"generated",r.hashes.generated):"")+
         (r.reason?`<div class="panel-card note">当前无法生成候选。${esc(r.reason)}</div>`:"")+
-        (r.py?sourcePanel(r.dom==="author"?"candidate.py · native=True · 手工迁移":generated?"candidate.py · CPU 已运行":"归档 Python",r.py,"python","SHA-256  "+(generated?r.hashes.generated:r.hashes.canonical)):'<div class="panel-card note">这份结构示例没有配套的候选 Python。</div>');
+        (r.py?sourcePanel(r.dom==="author"?"candidate.py · native=True · 手工迁移":r.imported?"candidate.py · 静态导入 · 对拍通过":generated?"candidate.py · CPU 已运行":"归档 Python",r.py,"python","SHA-256  "+(generated?r.hashes.generated:r.hashes.canonical)):'<div class="panel-card note">这份结构示例没有配套的候选 Python。</div>')+
+        (r.original?`<details open style="margin-top:10px"><summary>作者源文件 · ${esc(r.imported.entry)}</summary>${sourcePanel(r.imported.name,r.original,"original","SHA-256  "+r.hashes.source,(i,line)=>line.startsWith("class "+r.imported.entry+"(")||line.startsWith("def "+r.imported.entry+"("))}</details>`:"");
     }else if(["trainer","val"].includes(state.activeTab)){
       const key=state.activeTab;
       box.innerHTML=host?sourcePanel(key+".py · 固定宿主",host[key],key,"SHA-256  "+host.sha256[key+".py"],(i,t)=>/from candidate import|Candidate\(|(?:logits|pred) = model\(/.test(t))+
@@ -691,12 +698,12 @@ a{color:var(--l2)}
     }else if(state.activeTab==="tokens"){
       box.innerHTML=renderTokens(r);
     }else if(state.activeTab==="context"){
-      const defs=r.active.map(k=>dict.get(k));
-      box.innerHTML=`<div class="panel-card" style="margin-bottom:12px"><div class="panel-head">本配置激活 ${defs.length} / ${library().length}<div class="toolbar">${btn("浏览 Motif 库",'data-go="motifs"')}</div></div>
+      const defs=definitions(r);
+      box.innerHTML=`<div class="panel-card" style="margin-bottom:12px"><div class="panel-head">${r.declared?"本地 Context · "+defs.length+" 项":"本配置激活 "+defs.length+" / "+library().length}<div class="toolbar">${btn("浏览 Motif 库",'data-go="motifs"')}</div></div>
       <div class="note">${defs.length?defs.map(m=>badge(m.id,r.context.motifs.includes(m.id)?"tag-motif":"tag-l2")).join(" "):"没有激活的 Motif。"}</div>
       <div class="foot">紫色为直接引用，绿色为依赖。版本 ${DATA.meta.taskCommit.slice(0,9)} · 记录 SHA-256  ${esc(r.binding)}</div></div>`+
       (r.context?sourcePanel("context · 版本锁定",pretty(r.context),"ctx")+sourcePanel("定义与依赖",pretty(defs),"defs"):"")+
-      (r.verification?sourcePanel("CPU 记录",pretty(r.verification)):"");
+      (r.verification||r.imported?sourcePanel("CPU 记录",pretty(r.verification||r.imported)):"");
     }else if(state.activeTab==="motifs"){
       box.innerHTML=`<div class="panel-card"><div class="panel-head"><div class="toolbar"><input class="search-box" id="librarySearch" placeholder="按名称、标签、用途筛选" aria-label="搜索 Motif" value="${esc(state.libraryQuery)}"></div><div class="toolbar" id="manifestTools"></div></div>
       <div class="panel-legend">清单只用于导出，不改变当前运行记录。${DATA.examples.length} 份样例通过 CPU 检查，${DATA.meta.library.corpus.matched_files} 份归档匹配到结构。</div></div><div id="libraryBody"></div>`;
@@ -736,6 +743,22 @@ a{color:var(--l2)}
       if(active)active.scrollIntoView({block:"center",inline:"nearest"});
     }
   }
+  let pan=null;
+  document.addEventListener("pointerdown",ev=>{
+    if(ev.pointerType!=="mouse"||ev.button!==0||ev.target.closest(".tree-node-g,button"))return;
+    const box=ev.target.closest(".svg-stage");
+    if(!box||ev.target===box)return;
+    pan={box,id:ev.pointerId,x:ev.clientX,y:ev.clientY,top:box.scrollTop,left:box.scrollLeft};
+    box.classList.add("panning"); box.setPointerCapture(ev.pointerId);
+  });
+  document.addEventListener("pointermove",ev=>{
+    if(!pan||ev.pointerId!==pan.id)return;
+    pan.box.scrollTop=pan.top+pan.y-ev.clientY;
+    pan.box.scrollLeft=pan.left+pan.x-ev.clientX;
+  });
+  for(const type of ["pointerup","pointercancel","lostpointercapture"])document.addEventListener(type,ev=>{
+    if(pan&&ev.pointerId===pan.id){pan.box.classList.remove("panning");pan=null;}
+  });
   function reset(){
     state.domainFilter="all";state.searchQuery=$("searchInput").value="";state.pageLimit=120;state.motifFilter="";
   }
@@ -762,7 +785,7 @@ a{color:var(--l2)}
     const r=getActiveRecord(),v=graph(r),d=b.dataset;
     if(d.copy){
       const text=({json:()=>v.source,mermaid:()=>v.mermaid,python:()=>r.py,generated:()=>r.generated,trainer:()=>r.trial.trainer,val:()=>r.trial.val,
-        ctx:()=>pretty(r.context),defs:()=>pretty(r.active.map(k=>dict.get(k))),normalized:()=>pretty(r.normalized),manifest:()=>pretty(pickManifest()),
+        ctx:()=>pretty(r.context),defs:()=>pretty(definitions(r)),original:()=>r.original,normalized:()=>pretty(r.normalized),manifest:()=>pretty(pickManifest()),
         tokens:()=>JSON.stringify(currentSymbols(r).rows.flatMap(l=>l.tokens))})[d.copy];
       if(text)copyText(text(),d.copy);
       return;
@@ -793,7 +816,7 @@ a{color:var(--l2)}
       if(d.group){state.group=d.group;state.libraryLabel="";}
       if(d.label!==undefined)state.libraryLabel=d.label;
       if(d.pick){if(picked.has(d.pick))picked.delete(d.pick);else picked.add(d.pick);}
-      if(d.action==="choose"){picked.clear();for(const k of r.context?.motifs||[])picked.add(k);}
+      if(d.action==="choose"&&!r.declared){picked.clear();for(const k of r.context?.motifs||[])picked.add(k);}
       if(d.action==="empty")picked.clear();
       const py=$("tabContent").scrollTop;
       showLibrary(r);$("tabContent").scrollTop=d.pick?py:0;return;
@@ -803,8 +826,15 @@ a{color:var(--l2)}
     else if(b.id==="btnZoomIn"||b.id==="btnZoomOut")state.zoom=Math.max(.6,Math.min(1.8,Math.round((state.zoom+(b.id==="btnZoomIn"?.1:-.1))*10)/10));
     else return;
     renderAll();
+    if(d.nodeId&&b.closest("#decision")){
+      document.querySelector('#topology [data-node-id="'+d.nodeId+'"]')?.scrollIntoView({block:"nearest",inline:"nearest"});
+    }
     if(d.nodeId&&b.closest("#topology")){
       document.querySelector('#decision [data-node-id="'+d.nodeId+'"]')?.scrollIntoView({block:"center",inline:"nearest"});
+    }
+    if(d.toggleMotif||d.toggleCollapse){
+      const n=document.querySelector('#decision [data-node-id="'+state.selectedNodeId+'"]');
+      if(n)n.scrollIntoView({block:"nearest",inline:"nearest"});
     }
     if(d.recid||d.hit||d.example){
       for(const id of ["decision","topology"]){const elem=$(id);if(elem){elem.scrollTop=0;elem.scrollLeft=0;}}
@@ -812,6 +842,14 @@ a{color:var(--l2)}
     }
   });
   function validate(payload){
+    if(payload.authorVariants){
+      const edited=new Map(payload.authorVariants.map(r=>[r.id,r]));
+      if(edited.size!==payload.meta.library.authorVariants||payload.importCases.length!==payload.meta.library.imported)throw new Error("作者配置数量与清单不符。");
+      for(const original of payload.authorModels||payload.nativeCases){
+        const entry=edited.get(original.pair[1].id);
+        if(!entry||entry.groupKey!==original.groupKey||!payload.authorSessions[original.groupKey]||original.hashes.generated===entry.hashes.generated)throw new Error("找不到相应的修改记录。");
+      }
+    }
     if(payload.meta.exportVersion!==2||payload.meta.library.total!==payload.motifReport.per_motif_stats.length||payload.examples.length!==payload.meta.library.cpu||!payload.trials.length)throw new Error("工作台与数据版本不一致，请刷新。");
     return payload;
   }
