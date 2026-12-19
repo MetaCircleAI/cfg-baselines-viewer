@@ -2,8 +2,8 @@
 
 [Open the workbench](https://metacircleai.github.io/cfg-baselines-viewer/)
 
-The static site contains the renderer. The private dataset remains in MetaCircleAI/cfg-baselines-1197. Use an authorized GitHub token with read access to that repository's contents. The page sends the token only to api.github.com and does not persist it.
+This public site contains the renderer alone. The model library, code and receipts stay in MetaCircleAI/cfg-baselines-1197. An authorized viewer needs a GitHub token with read access to the private repository contents. The page sends it only to api.github.com and does not persist it.
 
-The browser checks the gzip payload against the private manifest, displays the supplied one-tier expansions, and reads the exact archived Python files. CFG20_REF is a structural example outside the 1,197 corpus records. The model view and registration counts are separate from numerical validation.
+The browser checks the payload against the private manifest and displays compiler-exported graphs, source ranges, Context manifests and token streams. Runtime examples, comparisons with author code and archived records have separate labels. No model executes in the browser.
 
 The grammar is maintained under grammars/cfg20 in MetaCircleAI/task-infra.

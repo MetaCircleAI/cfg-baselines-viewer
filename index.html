@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fTpu5LZQ8Q40b7bsoDbI/JyTjq1C0Vu5lZ59SnnwEa8='; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zbgcKqzg63Ok2HqQeo73/ntncCg8PzcWOu/tYAdSaiw='; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CFG 2.0 · AGY Paper 工作台</title>
 <style>
@@ -209,6 +209,72 @@ html, body {
   background: var(--ink); color: #FAF8F2; border-radius: 6px;
   font-size: 12px; font-family: var(--mono); z-index: 200;
 }
+
+html {color-scheme:light}
+button:disabled{cursor:default;opacity:.45}
+#searchInput{width:236px}
+.rh-title,.ch-title,.rh-desc{overflow-wrap:anywhere;word-break:normal}
+.rh-desc{max-width:760px;line-height:1.55;font-family:var(--sans)}
+.ch-card{padding:10px 11px}
+.ch-card.active {background:#fffcf7;border-color:var(--ink);box-shadow:inset 3px 0 var(--ink)}
+.ch-meta{font-size:11px;gap:6px}
+.ch-title{font-size:12.5px;line-height:1.55}
+.ch-ratio{white-space:nowrap}
+.workspace{grid-template-columns:276px minmax(0,1fr)}.sidebar{width:auto}
+.tab-btn{padding:5px 9px}
+.split-grid{grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);min-height:0;gap:12px}
+.svg-stage{min-height:265px;max-height:none;padding:8px;overscroll-behavior-x:contain}
+.diagram-area .svg-stage{height:clamp(320px,calc(100vh - 357px),900px);flex:auto}
+.tree-node-g:focus>rect:first-child,.tree-node-g:hover>rect:first-child{stroke-width:2.4}
+.toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.controls{margin-left:auto;display:flex;gap:6px}
+.muted{color:var(--ink-2);font-weight:400}
+.source{font-family:var(--mono);background:#fff;color:#292724;font-size:12px;overflow:auto;padding:10px 0;line-height:1.7;tab-size:4;margin:0}
+.line{display:block;min-width:max-content;padding:0 15px 0 0;white-space:pre}
+.line b{display:inline-block;text-align:right;user-select:none;font-weight:400;color:#a29a88;width:4.7em;padding-right:1.2em}
+.line.active{background:#FFF3D4;box-shadow:inset 3px 0 #c88827}
+.line.active b{color:#835514}
+.foot{border-top:1px solid var(--border);padding:7px 12px;font:11px/1.6 var(--mono);color:var(--ink-2);overflow-wrap:anywhere;background:#fdfcf9}
+a{color:var(--l2)}
+.inspector-bar{padding:0;margin-top:10px;background:#fff;border-radius:var(--radius);overflow:hidden}
+.inspector-bar .source{max-height:126px}
+.note{padding:13px 15px;line-height:1.8}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.catalogue{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:10px;margin:10px 0}
+.item{padding:13px;gap:9px;align-items:flex-start;overflow-wrap:anywhere}
+.item b{font-size:12.5px}
+.item p{margin:0;color:#454340;line-height:1.65;font-size:12px}
+.item code{font-family:var(--mono);font-size:11px;color:var(--ink-2);white-space:normal}
+.item .toolbar:last-child{margin-top:auto}
+.item .label{font:10px/1.35 var(--mono);background:var(--bg-paper);padding:2px 5px;border-radius:4px;color:var(--ink-2);border:1px solid var(--border)}
+.item button.label{cursor:pointer}
+.catalogue summary{font-size:11px;cursor:pointer}
+.catalogue details{width:100%;min-width:0}
+.catalogue pre{white-space:pre-wrap;margin:4px;max-height:260px;overflow:auto}
+.tokens{overflow:auto;padding:12px;background:#fff}
+.token-row{display:flex;align-items:center;gap:4px;margin-bottom:4px;font:11px/1.6 var(--mono);min-width:max-content}
+.token,.tight span{display:inline-block;padding:2px 5px;border-radius:4px;border:1px solid #e6dfd1;background:#faf8f2}
+.token-row i{font-style:normal;color:#988e7c;width:4em;text-align:right;margin-right:8px;user-select:none}
+.tight{display:inline-flex;gap:0}
+.tight span{border-radius:0}
+.token-row .pop{background:#e0f7ef;color:#0f766e;border-color:#b4e5d9}
+.token-row .eol{background:#ffedd5;color:#9a3412;border-color:#fdba74}
+.token-row .open{background:#ede9fe;color:#5b21b6}
+.panel-card+.panel-card.source-panel{margin-top:12px}
+.source-panel .source{max-height:calc(100vh - 310px);min-height:120px}
+.tag,.btn{white-space:nowrap}
+#tabStatus{display:flex;gap:4px}#tabStatus:empty{display:none}
+#decision svg text,#topology svg text{font-family:"SF Mono",Menlo,Consolas,"PingFang SC",monospace}
+.ch-title{font-family:var(--sans);font-weight:600}
+.ch-meta{color:#655e54}
+.ch-card-top{align-items:center}
+@media(min-width:1550px){.workspace{grid-template-columns:284px minmax(0,1fr)}.rh-title{font-size:16px}.ch-title{font-size:13px}}
+@media(min-width:1800px){.diagram-area .svg-stage{height:calc(100vh - 354px)}}
+
+.mini{font:11px var(--mono);color:var(--ink-2)}
+@media(max-width:1190px){.tab-status{display:none}.split-grid{grid-template-columns:minmax(0,1.6fr) minmax(244px,1fr)}.workspace{grid-template-columns:240px minmax(0,1fr)}}
+@media(max-width:880px){.workspace{grid-template-columns:1fr}.sidebar{width:auto}.split-grid,.pair{grid-template-columns:minmax(0,1fr)}.diagram-area .svg-stage{height:420px}.rh-badges{display:none}.tab-body{padding:9px}.topbar{padding:6px 10px}.tabs-bar{padding:5px}.brand-sub{display:none}.sidebar{width:auto}}
+@media(max-width:650px){.app-shell{height:auto;min-height:100vh;overflow:visible}.workspace,.main-shell,.main-layout{display:block}.sidebar{width:100%;max-height:38vh;overflow:auto}.challenge-list{min-height:112px}.tab-body{min-height:440px;overflow:visible}.source-panel .source{max-height:62vh}.topbar{align-items:flex-start;gap:6px}.top-controls{width:100%}#searchInput{flex:1;width:90px}.main-pane{overflow:visible}.tabs-list{gap:0}}
 </style>
 </head>
 <body>
@@ -226,7 +292,7 @@ html, body {
       需具备下方私有仓库的 Contents 只读权限。令牌仅用于向 GitHub 验证和读取数据，页面不会保存。    </p>
     <div style="display:flex;flex-direction:column;gap:8px">
       <input readonly id="ghRepoInput" class="search-box" style="width:100%;height:32px;font-family:var(--mono)" value="MetaCircleAI/cfg-baselines-1197" placeholder="私有数据仓库 (MetaCircleAI/cfg-baselines-1197)">
-      <input autocomplete="off" spellcheck="false" id="ghTokenInput" class="search-box" type="password" style="width:100%;height:34px;font-family:var(--mono)" placeholder="输入 GitHub Token (ghp_... 或 github_pat_...)">
+      <input autocomplete="off" spellcheck="false" id="ghTokenInput" class="search-box" type="password" style="width:100%;height:34px;font-family:var(--mono)" placeholder="GitHub 只读令牌">
       <button id="btnAuthUnlock" class="btn active" type="button" style="height:34px;font-weight:600">验证权限并打开工作台</button>
       <div id="authErrorMsg" style="font-size:11.5px;color:var(--err);font-family:var(--mono)" hidden></div>
     </div>
@@ -236,18 +302,16 @@ html, body {
 <div id="appShell" class="app-shell">
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark">1197</div>
+      <div class="brand-mark">C2.0</div>
       <div>
         <div class="brand-title">CFG 2.0 · 统一架构工作台</div>
-        <div class="brand-sub">AGY Paper · 1,197 份归档 · 48 个 Motif</div>
+        <div class="brand-sub" id="summary">AGY Paper</div>
       </div>
     </div>
     <div class="top-controls">
-      <input id="searchInput" class="search-box" type="search" placeholder="搜索路径 / 模型 / Motif (如 logit_softcap, darcy)…">
-      <button id="btnToggleMotifMode" class="btn btn-sm motif-active" type="button">Motif 视图</button>
-      <button id="btnFilterMotifOnly" class="btn btn-sm" type="button">命中 Motif</button>
-      <button id="btnFilterReord" class="btn btn-sm" type="button">重排与清理</button>
-      <button id="btnToggleL4" class="btn btn-sm active" type="button">显示 L4 值叶</button>
+
+      <input id="searchInput" class="search-box" type="search" aria-label="搜索配置" placeholder="搜索配置、算子、标签…">
+      <button id="btnToggleL4" class="btn btn-sm active" type="button">全部参数</button>
       <button id="btnZoomOut" class="btn btn-sm" type="button">−</button>
       <span id="zoomLabel" class="pill-badge">100%</span>
       <button id="btnZoomIn" class="btn btn-sm" type="button">+</button>
@@ -275,11 +339,15 @@ html, body {
 
       <nav class="tabs-bar">
         <div id="tabsList" class="tabs-list">
-          <button class="tab-btn active" data-tab="diagram" type="button">决策树与拓扑</button>
-          <button class="tab-btn" data-tab="pareto" type="button">原语统计</button>
+
+          <button class="tab-btn" data-tab="trainer" type="button">trainer.py</button>
+          <button class="tab-btn" data-tab="val" type="button">val.py</button>
+          <button class="tab-btn active" data-tab="diagram" type="button">Mermaid</button>
+          <button class="tab-btn" data-tab="json" type="button">JSON</button>
+          <button class="tab-btn" data-tab="python" type="button">Python</button>
+          <button class="tab-btn" data-tab="tokens" type="button">Token Protocol</button>
           <button class="tab-btn" data-tab="motifs" type="button">Motif 库</button>
-          <button class="tab-btn" data-tab="code" type="button">JSON 与 Python</button>
-          <button class="tab-btn" data-tab="github" type="button">版本</button>
+          <button class="tab-btn" data-tab="context" type="button">Context</button>
         </div>
         <div id="tabStatus" class="tab-status"></div>
       </nav>
@@ -297,24 +365,23 @@ html, body {
 
   let DATA = null;
 
-  const CLOSED_L2 = new Set(["res", "branch", "for_layers", "loop", "cond", "bind"]);
+
   const state = {
     domainFilter: "all",
     motifFilter: "",
     searchQuery: "",
-    onlyReordered: false,
-    onlyMotifHit: false,
+    libraryQuery:"", group:"all", libraryLabel:"",
+    tokenSession:false,
     useMotifView: true,
     expandedMotifNodes: new Set(),
     pageLimit: 120,
     activeId: "",
     activeTab: "diagram",
-    showL4: true,
+    showL4: false, hideAllParams:false,
     zoom: 1.0,
     collapsedIds: new Set(),
     selectedNodeId: "root",
-    paretoMode: "algebraic_core",
-    paretoBudgetK: 55
+
   };
 
   function esc(s) {
@@ -339,231 +406,27 @@ html, body {
     const ta = document.createElement("textarea");
     ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
     document.body.appendChild(ta); ta.select();
-    try { document.execCommand("copy"); } catch (_) {}
+    let done=false; try { done=document.execCommand("copy"); } catch (_) {}
     document.body.removeChild(ta);
-    showToast("已复制 " + label);
+    showToast(done ? "已复制 " + label : "请选中源码复制");
   }
 
-  const statusText = {reference:"结构示例", structural:"归档结构", identity:"仅有直通占位", open:"有未解析槽位", archive:"非张量归档"};
-  function pythonSource(rec) {
-    return rec.py || "结构示例没有作者 Python 文件。";
+
+  const statusText = {reference:"结构示例",structural:"归档结构",identity:"空直通归档",open:"含未解析槽",archive:"非张量归档",executable:"CPU 已运行"};
+  const kinds={architecture:"完整网络", module:"可生成模块",operator:"原语绑定",fragment:"结构片段",legacy:"基础 Motif",trial:"固定宿主"};
+  function graph(r){return state.useMotifView || !r.rawView ? r.view : r.rawView;}
+  function layoutRecord(r){
+    const v=graph(r);
+    const byId=new Map(v.nodes.map(n=>[n.id,n]));
+    const treeNodes=v.nodes.filter(n=>(n.level!==4||state.showL4||(!state.hideAllParams&&byId.get(n.parentId)?.level===2))&&n.scope.every(k=>state.expandedMotifNodes.has(k)))
+        .map(n=>n.motifKey?{...n,isExpandedMotif:state.expandedMotifNodes.has(n.motifKey)}:n);
+    return {treeNodes,flowBlocks:v.blocks,flowFrames:v.frames,flowEdges:v.edges,view:v};
   }
-
-  function layoutRecord(rec) {
-    const treeNodes = [];
-    const flowBlocks = [];
-    const flowFrames = [];
-    const flowEdges = [];
-    const counts = { l2: 0, l3: 0, l4: 0, motifs: 0, leafL2: 0 };
-    let seq = 0;
-    const nextId = (p) => p + "_" + (++seq);
-
-    const activeProg = (state.useMotifView && rec.fprog) ? rec.fprog : rec.prog;
-    const rootId = "root";
-    const fullDoc = {
-      schema: DATA.meta.schema,
-      view_mode: (state.useMotifView && rec.fprog) ? "motif_folded" : (["open","archive"].includes(rec.status) ? "archive" : "normalized"),
-      id: rec.id,
-      name: rec.name,
-      domain: rec.dom,
-      family: rec.fam,
-      archetype: rec.arch,
-      motifs_folded: (state.useMotifView && rec.motifs) ? rec.motifs : {},
-      program: activeProg
-    };
-    treeNodes.push({
-      id: rootId,
-      parentId: null,
-      level: 1,
-      badge: "L1 · 入口",
-      title: rec.name,
-      sub: rec.dom + " · " + rec.fam,
-      jsonSnippet: JSON.stringify({ schema: fullDoc.schema, view_mode: fullDoc.view_mode, id: rec.id, name: rec.name, motifs_folded: fullDoc.motifs_folded }, null, 2),
-      pyHint: "class " + rec.name
-    });
-
-    const inBlk = nextId("blk_in");
-    flowBlocks.push({ id: inBlk, treeId: rootId, kind: "io", title: "INPUT (" + rec.dom + ")", sub: rec.shortPath });
-    let prevBlks = [inBlk];
-    const bankBlk = {};
-    const weightBlk = {};
-
-    function addL4(parentId, k, v) {
-      counts.l4++;
-      if (!state.showL4) return;
-      treeNodes.push({
-        id: nextId("t_l4"),
-        parentId,
-        level: 4,
-        badge: "L4 · 值",
-        title: k + " = " + JSON.stringify(v),
-        sub: typeof v === "number" ? "<NUM 16D>" : "symbol",
-        jsonSnippet: JSON.stringify({ [k]: v }),
-        pyHint: String(k)
-      });
-    }
-
-    function emitBlk(treeId, kind, title, sub, padTop) {
-      const bid = nextId("blk");
-      flowBlocks.push({ id: bid, treeId, kind, title, sub, padTop: Boolean(padTop) });
-      for (const p of prevBlks) flowEdges.push({ from: p, to: bid, kind: "normal" });
-      prevBlks = [bid];
-      return bid;
-    }
-
-    function walk(node, parentId, lane, firstInFrame, pathKey) {
-      if (Array.isArray(node)) {
-        const out = [];
-        node.forEach((c, idx) => out.push(...walk(c, parentId, lane, firstInFrame && idx === 0, pathKey + "." + idx)));
-        return out;
-      }
-      if (!node || typeof node !== "object") return [];
-      const keys = Object.keys(node);
-      if (keys.length !== 1) return [];
-      const op = keys[0];
-      const args = node[op];
-      const snip = JSON.stringify(node, null, 2);
-
-      // White-Box Motif Node (`motif:*`)!
-      if (op.startsWith("motif:")) {
-        counts.motifs++;
-        const mKey = rec.id + ":" + pathKey + ":" + op;
-        const isExpandedInline = state.expandedMotifNodes.has(mKey);
-        const tid = nextId("t_motif");
-        const expandedAst = rec.steps[pathKey];
-        if (!expandedAst) throw new Error("未找到对应的编译器展开结果");
-        const stepCount = Array.isArray(expandedAst) ? expandedAst.length : 1;
-        const tier = DATA.motifReport.per_motif_stats.find(m => m.id === op)?.tier;
-        treeNodes.push({
-          id: tid,
-          parentId,
-          level: 5, // Level 5 palette = Purple White-Box Motif Card!
-          motifKey: mKey,
-          isExpandedMotif: isExpandedInline,
-          badge: "T" + tier + (isExpandedInline ? " · 已展开" : " · Motif"),
-          title: op.replace("motif:", "✦ "),
-          sub: Object.entries(args.params || {}).map(([k,v]) => k + "=" + JSON.stringify(v)).join("  ") || (stepCount + " 个子节点"),
-          jsonSnippet: JSON.stringify({ motif_node: node, whitebox_expansion: expandedAst }, null, 2),
-          pyHint: op
-        });
-        Object.entries(args.params || {}).forEach(([k,v]) => addL4(tid,k,v));
-        if (isExpandedInline) {
-          return walk(expandedAst, tid, lane, firstInFrame, pathKey + ".exp");
-        }
-        const fb = emitBlk(tid, "motif", (lane ? "[" + lane + "] " : "") + op, "折叠 (" + stepCount + " 个子节点)", firstInFrame);
-        return [fb];
-      }
-
-      if (CLOSED_L2.has(op)) {
-        counts.l2++;
-        const tid = nextId("t_l2");
-        if (op === "for_layers" || op === "loop") {
-          const cnt = (args && args.count) || 1;
-          treeNodes.push({
-            id: tid, parentId, level: 2,
-            badge: op === "loop" ? "L2 · 共享循环" : "L2 · 层堆叠",
-            title: op + " × " + cnt,
-            sub: op === "loop" ? "共享权重循环" : "独立权重 ModuleList",
-            jsonSnippet: snip, pyHint: "for "
-          });
-          addL4(tid, "count", cnt);
-          const bodyIds = walk((args && args.body) || [], tid, lane, true, pathKey + ".b");
-          if (bodyIds.length) {
-            flowFrames.push({ id: nextId("frm"), treeId: tid, blockIds: bodyIds, label: op + " × " + cnt });
-          }
-          return bodyIds;
-        }
-        if (op === "res") {
-          treeNodes.push({ id: tid, parentId, level: 2, badge: "L2 · 残差", title: "res (x + f(x))", sub: "单步残差汇合", jsonSnippet: snip, pyHint: "+" });
-          const anchor = prevBlks.slice();
-          const inner = walk(args, tid, lane, firstInFrame, pathKey + ".r");
-          if (inner.length && anchor.length) flowEdges.push({ from: anchor[0], to: inner[inner.length - 1], kind: "skip", label: "+res" });
-          return inner;
-        }
-        if (op === "branch") {
-          const mode = (args && args.mode) || "add";
-          const brs = (args && args.branches) || [];
-          treeNodes.push({ id: tid, parentId, level: 2, badge: "L2 · 分叉", title: "branch (" + brs.length + "路->" + mode + ")", sub: "mode=" + mode, jsonSnippet: snip, pyHint: mode });
-          addL4(tid, "mode", mode);
-          const fork = prevBlks.slice();
-          const ends = [], allB = [];
-          brs.forEach((b, bi) => {
-            prevBlks = fork.slice();
-            const sIds = walk(b, tid, "b" + bi, firstInFrame && bi === 0, pathKey + ".br" + bi);
-            allB.push(...sIds);
-            if (sIds.length) ends.push(sIds[sIds.length - 1]);
-          });
-          const mBlk = nextId("blk_m");
-          flowBlocks.push({ id: mBlk, treeId: tid, kind: "l2", title: "branch.merge (" + mode + ")", sub: brs.length + " 路汇合" });
-          for (const e of ends) flowEdges.push({ from: e, to: mBlk, kind: "normal" });
-          prevBlks = [mBlk];
-          return [...allB, mBlk];
-        }
-        if (op === "cond") {
-          treeNodes.push({ id: tid, parentId, level: 2, badge: "L2 · 条件路由", title: "cond (pred ? then : else)", sub: "动态条件分支", jsonSnippet: snip, pyHint: "if " });
-          const input = prevBlks.slice();
-          const pIds = walk(args.pred, tid, "pred", firstInFrame, pathKey + ".p");
-          prevBlks = input.slice();
-          const tIds = walk(args.then, tid, "then", false, pathKey + ".t");
-          const yes = prevBlks.slice();
-          prevBlks = input.slice();
-          const eIds = walk(args.else, tid, "else", false, pathKey + ".e");
-          prevBlks = [pIds.at(-1), ...yes, ...prevBlks].filter(Boolean);
-          const merged = emitBlk(tid, "l2", "cond", "选择分支", false);
-          return [...pIds, ...tIds, ...eIds, merged];
-        }
-        if (op === "bind") {
-          const bidName = (args && args.id) || "var";
-          treeNodes.push({ id: tid, parentId, level: 2, badge: "L2 · 局部绑定", title: "bind", sub: "id=\"" + bidName + "\"", jsonSnippet: snip, pyHint: bidName });
-          addL4(tid, "id", bidName);
-          const saved = prevBlks.slice();
-          const vIds = walk(args && args.value, tid, "@" + bidName, firstInFrame, pathKey + ".v");
-          if(vIds.length) weightBlk[bidName] = vIds.at(-1);
-          prevBlks = saved;
-          return vIds;
-        }
-      }
-
-      counts.l3++;
-      const tid = nextId("t_l3");
-      const argObj = (args && typeof args === "object" && !Array.isArray(args)) ? args : {};
-      const entries = Object.entries(argObj);
-      const subStr = entries.length ? entries.slice(0, 3).map(([k, v]) => k + "=" + JSON.stringify(v)).join(" ") : "标准无参原语";
-      treeNodes.push({
-        id: tid, parentId, level: 3,
-        badge: argObj.id ? "L3 · 算子(@id)" : (argObj.reuse ? "L3 · 多调复用" : "L3 · 算子"),
-        title: op, sub: subStr, jsonSnippet: snip, pyHint: op
-      });
-      entries.forEach(([k, v]) => addL4(tid, k, v));
-
-      let kind = "op";
-      if (op.startsWith("buffer_")) kind = "bank";
-      else if (argObj.id || argObj.reuse || argObj.share_weights) kind = "reuse";
-      const fb = emitBlk(tid, kind, (lane ? "[" + lane + "] " : "") + op, subStr, firstInFrame);
-      if (op === "buffer_init" && lane.startsWith("@")) bankBlk[lane.slice(1)] = fb;
-      if (op === "read_ref" && weightBlk[argObj.ref || argObj.id]) {
-        flowEdges.push({from:weightBlk[argObj.ref || argObj.id],to:fb,kind:"reuse",label:"read"});
-      }
-      if (argObj.id) weightBlk[argObj.id] = fb;
-      if (argObj.reuse && weightBlk[argObj.reuse]) flowEdges.push({ from: weightBlk[argObj.reuse], to: fb, kind: "reuse", label: "@" + argObj.reuse });
-      if (argObj.share_weights && weightBlk[argObj.share_weights]) flowEdges.push({ from: weightBlk[argObj.share_weights], to: fb, kind: "reuse", label: "@" + argObj.share_weights });
-      return [fb];
-    }
-
-    walk(activeProg || [], rootId, "", false, "p");
-
-    const outBlk = nextId("blk_out");
-    flowBlocks.push({ id: outBlk, treeId: rootId, kind: "io", title: "OUTPUT / LOSS PORT", sub: rec.arch });
-    for (const p of prevBlks) flowEdges.push({ from: p, to: outBlk, kind: "normal" });
-
-    // Verify leafL2 == 0 (a Motif child inside L2 expands to >=1 L3 ops so it satisfies non-terminal instantiation!)
-    const hasNonL4Child = new Set();
-    treeNodes.forEach(n => { if (n.parentId && n.level !== 4) hasNonL4Child.add(n.parentId); });
-    treeNodes.forEach(n => { if (n.level === 2 && !hasNonL4Child.has(n.id)) counts.leafL2++; });
-
-    return { treeNodes, flowBlocks, flowFrames, flowEdges, counts, fullDoc };
+  function textFit(s,limit){
+    let out="",w=0;
+    for(const c of String(s)){w+=c.codePointAt(0)>255?1.9:1;if(w>limit-1)return out+"…";out+=c;}
+    return out;
   }
-
   function renderTreeSvg(allNodes) {
     const byParent = new Map(), nodeMap = new Map();
     for (const n of allNodes) {
@@ -584,7 +447,7 @@ html, body {
 
     const pos = new Map();
     let leafRow = 0, maxDepth = 0;
-    const nodeW = 158, nodeH = 46, colStep = 178;
+    const nodeW = 176, nodeH = 46, colStep = 198;
     function layout(nid, depth) {
       if (depth > maxDepth) maxDepth = depth;
       const kids = state.collapsedIds.has(nid) ? [] : (byParent.get(nid) || []);
@@ -597,7 +460,7 @@ html, body {
       }
       const cYs = kids.map(k => layout(k.id, depth + 1));
       const midY = (cYs[0] + cYs[cYs.length - 1]) / 2;
-      const y = depth === 0 ? Math.min(170, midY) : midY;
+      const y = depth===0?Math.min(210,midY):(depth===1 && byParent.get("root")?.length===1?Math.min(205,midY):midY);
       pos.set(nid, { x, y });
       return y;
     }
@@ -618,7 +481,7 @@ html, body {
       return `<path d="M${x1} ${y1} C${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}" fill="none" stroke="${n.level === 5 ? "#8B5CF6" : "#B8B1A1"}" stroke-width="${n.level === 5 ? 1.6 : 1.35}"/>`;
     }).join("");
 
-    const trunc = (s, n) => String(s).length <= n ? String(s) : String(s).slice(0, n - 1) + "…";
+    const trunc=textFit;
     const nodesHtml = visible.map(n => {
       const p = pos.get(n.id);
       if (!p) return "";
@@ -628,17 +491,17 @@ html, body {
       const isCol = state.collapsedIds.has(n.id);
       const dark = isSel || n.level === 1;
       const sw = n.level === 5 && !isSel ? 1.85 : (isSel ? 2.2 : 1.3);
-      return `<g class="tree-node-g" data-node-id="${esc(n.id)}" style="cursor:pointer">
+      return `<g class="tree-node-g" role="button" tabindex="0" data-node-id="${esc(n.id)}" style="cursor:pointer"><title>${esc(n.title+" · "+n.sub)}</title>
         <rect x="${p.x}" y="${p.y}" width="${nodeW}" height="${nodeH}" rx="7" fill="${dark ? "#18181B" : c.cardBg}" stroke="${isSel ? "#18181B" : c.stroke}" stroke-width="${sw}"/>
-        <rect x="${p.x + 6}" y="${p.y + 5}" width="92" height="14" rx="3" fill="${dark ? (n.level === 5 ? "#6D28D9" : "#3730A3") : c.bg}"/>
-        <text x="${p.x + 9}" y="${p.y + 15}" font-family="ui-monospace, monospace" font-size="8.5" font-weight="700" fill="${dark ? "#FFFFFF" : c.tag}">${esc(n.badge)}</text>
+        <rect x="${p.x + 6}" y="${p.y + 5}" width="103" height="14" rx="3" fill="${dark ? (n.level === 5 ? "#6D28D9" : "#3730A3") : c.bg}"/>
+        <text x="${p.x + 9}" y="${p.y + 15}" font-family="ui-monospace, monospace" font-size="9.3" font-weight="700" fill="${dark ? "#FFFFFF" : c.tag}">${esc(n.badge)}</text>
         ${n.motifKey ? `<g data-toggle-motif="${esc(n.motifKey)}"><rect x="${p.x + nodeW - 42}" y="${p.y + 4}" width="36" height="15" rx="3" fill="#DDD6FE"/><text x="${p.x + nodeW - 24}" y="${p.y + 14.5}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.2" font-weight="700" fill="#5B21B6">${n.isExpandedMotif ? "合起" : "拆一层"}</text></g>` : (kids.length && n.id !== "root" ? `<g data-toggle-collapse="${esc(n.id)}"><rect x="${p.x + nodeW - 34}" y="${p.y + 4}" width="28" height="15" rx="3" fill="${isCol ? "#FEF3C7" : "rgba(0,0,0,0.05)"}"/><text x="${p.x + nodeW - 20}" y="${p.y + 14.5}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.4" font-weight="700" fill="${isCol ? "#92400E" : (dark ? "#D6D3C9" : "#52524E")}">${isCol ? "+" + kids.length : "▾" + kids.length}</text></g>` : "")}
-        <text x="${p.x + 8}" y="${p.y + 30}" font-family="ui-monospace, monospace" font-size="10.1" font-weight="600" fill="${dark ? "#FAF8F2" : (n.level === 5 ? "#4C1D95" : "#18181B")}">${esc(trunc(n.title, 21))}</text>
-        <text x="${p.x + 8}" y="${p.y + 41}" font-family="ui-monospace, monospace" font-size="8.5" fill="${dark ? "#D6D3C9" : "#52524E"}">${esc(trunc(n.sub, 23))}</text>
+        <text x="${p.x + 8}" y="${p.y + 30}" font-family="ui-monospace, monospace" font-size="11.5" font-weight="600" fill="${dark ? "#FAF8F2" : (n.level === 5 ? "#4C1D95" : "#18181B")}">${esc(trunc(n.title, 23))}</text>
+        <text x="${p.x + 8}" y="${p.y + 41}" font-family="ui-monospace, monospace" font-size="9.3" fill="${dark ? "#D6D3C9" : "#52524E"}">${esc(trunc(n.sub, 27))}</text>
       </g>`;
     }).join("");
 
-    return `<svg style="width:${Math.round(100 * state.zoom)}%;height:auto;min-width:500px;display:block" viewBox="0 0 ${totalW} ${totalH}" xmlns="http://www.w3.org/2000/svg">${edgesHtml}${nodesHtml}</svg>`;
+    return `<svg style="width:${Math.ceil(totalW*state.zoom)}px;height:auto;min-width:${Math.ceil(totalW*state.zoom*.78)}px;max-width:${100*state.zoom}%;display:block" viewBox="0 0 ${totalW} ${totalH}" xmlns="http://www.w3.org/2000/svg">${edgesHtml}${nodesHtml}</svg>`;
   }
 
   function renderCircuitSvg(flowBlocks, flowFrames, flowEdges) {
@@ -656,7 +519,7 @@ html, body {
       if (!pts.length) return "";
       const minY = Math.min(...pts.map(p => p.y)) - 20;
       const maxY = Math.max(...pts.map(p => p.y + boxH)) + 8;
-      return `<g class="tree-node-g" data-node-id="${esc(f.treeId)}" style="cursor:pointer">
+      return `<g class="tree-node-g" role="button" tabindex="0" data-node-id="${esc(f.treeId)}" style="cursor:pointer">
         <rect x="${padX - 15}" y="${minY}" width="${boxW + 30}" height="${maxY - minY}" rx="10" fill="rgba(243,239,228,0.52)" stroke="#78716C" stroke-width="1.2" stroke-dasharray="5 3"/>
         <rect x="${padX - 8}" y="${minY - 8}" width="150" height="14" rx="3" fill="#FAF8F2"/>
         <text x="${padX - 4}" y="${minY + 3}" font-family="ui-monospace, monospace" font-size="9" font-weight="700" fill="#0F766E">${esc(f.label)}</text>
@@ -673,9 +536,13 @@ html, body {
       }
       const cx = padX + boxW / 2, y1 = s.y + boxH, y2 = t.y;
       if (y2 <= y1) return "";
+      if(y2-y1>45){
+        const xx=padX-16-(Number(e.from.slice(1))%4)*7, yy=s.y+boxH/2, end=t.y+boxH/2;
+        return `<path d="M${padX} ${yy} H${xx} V${end} H${padX-5}" stroke="#0F766E" stroke-width="1.1" fill="none"/><path d="M${padX-6} ${end-3} L${padX} ${end} L${padX-6} ${end+3}" fill="#0F766E"/>`;
+      }
       return `<g><line x1="${cx}" y1="${y1}" x2="${cx}" y2="${y2 - 4}" stroke="#18181B" stroke-width="1.25"/><polygon points="${cx},${y2} ${cx - 3.5},${y2 - 5.5} ${cx + 3.5},${y2 - 5.5}" fill="#18181B"/></g>`;
     }).join("");
-    const trunc = (s, n) => String(s).length <= n ? String(s) : String(s).slice(0, n - 1) + "…";
+    const trunc=textFit;
     const blocksHtml = flowBlocks.map(b => {
       const p = pos.get(b.id);
       const isSel = state.selectedNodeId === b.treeId && b.kind !== "io";
@@ -684,396 +551,270 @@ html, body {
       if (!dark && (b.kind === "bank" || b.kind === "motif")) { fill = "#F5F3FF"; stroke = "#6D28D9"; }
       else if (!dark && b.kind === "reuse") { fill = "#EEF2FF"; stroke = "#3730A3"; }
       else if (!dark && b.kind === "l2") { fill = "#ECFDF5"; stroke = "#0F766E"; }
-      return `<g class="tree-node-g" data-node-id="${esc(b.treeId)}" style="cursor:pointer">
+      return `<g class="tree-node-g" role="button" tabindex="0" data-node-id="${esc(b.treeId)}" style="cursor:pointer">
         <rect x="${p.x}" y="${p.y}" width="${boxW}" height="${boxH}" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="${b.kind === "motif" && !isSel ? 1.8 : (isSel ? 2.2 : 1.25)}"/>
-        <text x="${p.x + 10}" y="${p.y + 17}" font-family="ui-monospace, monospace" font-size="10.2" font-weight="600" fill="${dark ? "#FAF8F2" : (b.kind === "motif" ? "#4C1D95" : "#18181B")}">${esc(trunc(b.title, 28))}</text>
-        <text x="${p.x + 10}" y="${p.y + 32}" font-family="ui-monospace, monospace" font-size="8.6" fill="${dark ? "#D6D3C9" : "#52524E"}">${esc(trunc(b.sub, 30))}</text>
+        <text x="${p.x + 10}" y="${p.y + 17}" font-family="ui-monospace, monospace" font-size="11.5" font-weight="600" fill="${dark ? "#FAF8F2" : (b.kind === "motif" ? "#4C1D95" : "#18181B")}">${esc(trunc(b.title, 28))}</text>
+        <text x="${p.x + 10}" y="${p.y + 32}" font-family="ui-monospace, monospace" font-size="9.5" fill="${dark ? "#D6D3C9" : "#52524E"}">${esc(trunc(b.sub, 30))}</text>
       </g>`;
     }).join("");
-    return `<svg style="width:${Math.round(95 * state.zoom)}%;max-width:${Math.round(365 * state.zoom)}px;height:auto;display:block;margin:0 auto" viewBox="0 0 ${totalW} ${totalH}" xmlns="http://www.w3.org/2000/svg">${framesHtml}${edgesHtml}${blocksHtml}</svg>`;
+    return `<svg style="width:${Math.round(345 * state.zoom)}px;max-width:100%;height:auto;display:block;margin:0 auto" viewBox="0 0 ${totalW} ${totalH}" xmlns="http://www.w3.org/2000/svg">${framesHtml}${edgesHtml}${blocksHtml}</svg>`;
   }
 
-  function getFilteredRecords() {
-    const q = state.searchQuery.trim().toLowerCase();
-    return [DATA.reference,...DATA.records].filter(r => {
-      if (r.status === "reference" && (state.motifFilter || state.onlyMotifHit || state.onlyReordered)) return false;
-      if (state.domainFilter !== "all" && r.dom !== state.domainFilter) return false;
-      if (state.motifFilter && !(r.motifs && r.motifs[state.motifFilter])) return false;
-      if (state.onlyMotifHit && (!r.motifs || !Object.keys(r.motifs).length)) return false;
-      if (state.onlyReordered && !r.reord && !r.dead.length && !r.multi.length) return false;
-      if (q) {
-        const mKeys = r.motifs ? Object.keys(r.motifs).join(" ") : "";
-        const hay = (r.id + " " + r.name + " " + r.path + " " + r.fam + " " + r.l3.join(" ") + " " + mKeys).toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
+
+  const $=id=>document.getElementById(id);
+  const cats={nlp_lm:"语言",tabular_general:"表格",vision_2d:"视觉",bio_seq:"序列",quant_finance:"量化",time_series:"时序",ai4science_pde:"科学计算",robotics_vla:"具身",generative_diffusion:"生成",trial:"固定宿主",module:"模块",architecture:"整网",reference:"示例"};
+  const allRows=()=>[...DATA.trials,...(DATA.nativeCases||[]),...DATA.examples,DATA.reference,...DATA.records];
+  const library=()=>DATA.motifReport.per_motif_stats;
+  const getActiveRecord=()=>allRows().find(r=>r.id===state.activeId)||DATA.trials[0];
+  const hasHost=r=>Boolean(r.trial);
+  const showName=r=>r.status==="executable"?r.name:r.id+" · "+r.name;
+  const pretty=x=>JSON.stringify(x,null,2);
+  const dict=new Map();
+  const picked=new Set();
+  const pickManifest=()=>({motifs:[...picked],versions:Object.fromEntries([...picked].map(k=>[k,dict.get(k).version]))});
+  const badge=(txt,cls="")=>`<span class="tag ${cls}">${esc(txt)}</span>`;
+  const btn=(text,action,on=false)=>`<button type="button" class="btn btn-sm ${on?"active":""}" ${action}>${esc(text)}</button>`;
+  function getFilteredRecords(){
+    const q=state.searchQuery.trim().toLowerCase();
+    return allRows().filter(r=>{
+      if(state.domainFilter==="archive"?!DATA.records.includes(r):state.domainFilter!=="all"&&r.dom!==state.domainFilter)return false;
+      if(state.motifFilter && !r.active.includes(state.motifFilter) && !r.motifs[state.motifFilter])return false;
+      if(!q)return true;
+      return [r.id,r.name,r.path,r.dom,r.fam,cats[r.dom],...r.l3,...r.active,...(r.labels||[])].join(" ").toLowerCase().includes(q);
     });
   }
-
-  function getActiveRecord() {
-    return DATA.records.find(r => r.id === state.activeId) || DATA.reference;
+  function renderSidebar(){
+    const groups=[["all","全部"],["trial","固定宿主"],["author","作者对拍"],["architecture","整网 "+DATA.meta.library.registered.architecture],["module","模块 "+DATA.meta.library.registered.module],["archive","归档 "+DATA.records.length]];
+    $("domainBar").innerHTML=groups.map(([tag,label])=>`<button type="button" class="dom-chip ${state.domainFilter===tag?"active":""}" data-dom="${tag}">${label}</button>`).join("")+
+      `<select aria-label="归档类别" id="archiveDomain" class="dom-chip"><option value="archive">按类别</option>${Object.entries(DATA.summary.domains).map(([id,num])=>`<option value="${esc(id)}" ${state.domainFilter===id?"selected":""}>${esc(cats[id]||id)} · ${num}</option>`).join("")}</select>`;
+    const mf=$("motifFilterBanner");
+    mf.hidden=!state.motifFilter;
+    if(state.motifFilter)mf.innerHTML=`<span>${esc(state.motifFilter)}</span>`+btn("清除",'data-action="clear"');
+    const filtered=getFilteredRecords(),shown=filtered.slice(0,state.pageLimit);
+    $("sidebarCountBar").innerHTML=`<span>${filtered.length.toLocaleString()} 份配置</span>`+(shown.length<filtered.length?btn("加载更多",'data-action="more"'):"");
+    $("challengeList").innerHTML=shown.map(r=>{
+      const count=Object.values(r.motifs).reduce((a,b)=>a+b,0);
+      const live=r.status==="executable";
+      return `<button type="button" class="ch-card ${state.activeId===r.id?"active":""}" data-recid="${esc(r.id)}">
+       <div class="ch-card-top"><span class="ch-title">${esc(showName(r))}</span>
+       ${live?badge("CPU","tag-ok"):count?badge("× "+count,"tag-motif"):""}</div>
+       <div class="ch-meta"><span>${esc(live?r.fam:cats[r.dom]||r.dom)}</span><span>${esc(r.shortPath.slice(-24))}</span></div>
+       </button>`;
+    }).join("")||'<div class="note">没有匹配的配置。</div>'+btn("重置筛选",'data-action="reset"');
   }
-
-  function renderSidebar() {
-    const dc = DATA.summary.domains;
-    const labels = {nlp_lm:"语言",tabular_general:"表格",vision_2d:"视觉",bio_seq:"序列",quant_finance:"量化",time_series:"时序",ai4science_pde:"科学计算",robotics_vla:"具身",generative_diffusion:"生成"};
-    const doms = [{id:"all", label:"全部"}, ...Object.entries(dc).map(([id,n])=>({id,label:(labels[id]||id)+" ("+n+")"}))];
-    document.getElementById("domainBar").innerHTML = doms.map(d =>
-      `<button type="button" class="dom-chip ${state.domainFilter === d.id ? "active" : ""}" data-dom="${esc(d.id)}">${esc(d.label)}</button>`
-    ).join("");
-
-    const mfBanner = document.getElementById("motifFilterBanner");
-    if (state.motifFilter) {
-      mfBanner.hidden = false;
-      mfBanner.innerHTML = `<span>筛选 Motif: <strong>${esc(state.motifFilter)}</strong></span><button type="button" class="btn btn-sm" data-action="clear-motif-filter">清除筛选</button>`;
-    } else {
-      mfBanner.hidden = true;
-    }
-
-    const filtered = getFilteredRecords();
-    const shown = filtered.slice(0, state.pageLimit);
-    document.getElementById("sidebarCountBar").innerHTML =
-      `<span>归档 <strong>${filtered.filter(r=>r.status!=="reference").length}</strong> / 1,197</span>` +
-      (filtered.length > shown.length ? `<button type="button" class="btn btn-sm" data-action="load-more">加载更多 (+200)</button>` : `<span>已显示全部</span>`);
-
-    document.getElementById("challengeList").innerHTML = shown.map(r => {
-      const mCnt = r.motifs ? Object.values(r.motifs).reduce((a, b) => a + b, 0) : 0;
-      const badgeTxt = r.status === "reference" ? "示范" : mCnt ? ("✦ Motif×" + mCnt) : (r.reord ? "已重排" : "L3:" + r.l3.length);
-      return `
-      <button type="button" class="ch-card ${r.id === state.activeId ? "active" : ""}" data-recid="${esc(r.id)}">
-        <div class="ch-card-top">
-          <span class="ch-title">${esc(r.id)} · ${esc(r.name)}</span>
-          <span class="ch-ratio ${mCnt ? "motif-pill" : ""}">${esc(badgeTxt)}</span>
-        </div>
-        <div class="ch-meta">
-          <span>${esc(r.fam)}</span>
-          <span>${esc(r.shortPath.slice(-24))}</span>
-        </div>
-      </button>`;
+  function renderHeader(r){
+    $("summary").textContent=`AGY Paper · ${DATA.meta.library.total} 个 Motif · ${DATA.records.length.toLocaleString()} 份归档`;
+    $("recTitle").textContent=showName(r);
+    $("recDesc").textContent=r.path;
+    $("recBadges").innerHTML=badge(r.dom==="author"?"作者对拍 · 3 种子":statusText[r.status],r.status==="executable"?"tag-ok":"tag-l1")+
+      (r.verification?badge(r.verification.parameters.toLocaleString()+" 参数","tag-l2"):"")+
+      (r.active.length?btn("Context · "+r.active.length,'data-go="context"'):"");
+  }
+  function sourceHTML(text,active=()=>false,offset=0){
+    return `<pre class="source">${text.split("\n").map((line,i)=>`<span class="line ${active(i+1+offset,line)?"active":""}"><b>${i+1+offset}</b>${esc(line)}</span>`).join("")}</pre>`;
+  }
+  const copyBtn=(id,caption="复制")=>btn(caption,`data-copy="${id}"`);
+  function sourcePanel(title,code,key="",foot="",active=()=>false){
+    return `<div class="panel-card source-panel"><div class="panel-head"><span>${esc(title)}</span>${key?copyBtn(key):""}</div>${sourceHTML(code,active)}${foot?`<div class="foot">${esc(foot)}</div>`:""}</div>`;
+  }
+  function variants(r){
+    if(!r.trial)return "";
+    return DATA.trials.map(t=>btn(`${t.trial.blocks} 层`,`data-recid="${t.id}"`,r.id===t.id)).join("");
+  }
+  function switcher(r){
+    if(!r.rawView)return "";
+    return btn("Motif",'data-view="1"',state.useMotifView)+btn("展开源码",'data-view="0"',!state.useMotifView);
+  }
+  function currentSymbols(r){return r.trial&&state.tokenSession?DATA.session:graph(r).symbols;}
+  function renderTokens(r){
+    const set=currentSymbols(r);
+    function token(v){return `<span class="token ${v==="←"?"pop":v==="↵"?"eol":v.endsWith("→")?"open":""}">${esc(v)}</span>`;}
+    return `<div class="panel-card"><div class="panel-head"><div class="toolbar">${set.count.toLocaleString()} 个协议符号
+      ${r.trial?btn("当前源码",'data-stream="0"',!state.tokenSession)+btn("两次试验 · 共用 Context",'data-stream="1"',state.tokenSession):""}</div>${copyBtn("tokens","复制序列")}</div>
+      <div class="panel-legend">左列是起始下标。↵ 占一个符号，缩进和屏幕换行不计。← 紧接末值。${r.trial&&state.tokenSession?"共享定义只编码一次。":"这里显示当前源码，定义由 Context 引入。"}</div>
+      <div class="tokens">${set.rows.map(line=>{
+        const cut=line.suffix??line.tokens.length;
+        return `<div class="token-row"><i>${line.start}</i><span style="width:${line.indent*13}px"></span>${line.tokens.slice(0,cut).map(token).join("")}<span class="tight">${line.tokens.slice(cut).map(token).join("")}</span></div>`;
+      }).join("")}</div></div>`;
+  }
+  function showLibrary(r){
+    const items=library().filter(m=>(state.group==="all"||state.group===m.kind)&&(state.libraryLabel===""||m.labels.includes(state.libraryLabel))&&
+      [m.id,m.desc,m.category,m.pattern,m.basis,...m.labels].join(" ").toLowerCase().includes(state.libraryQuery.toLowerCase().trim()));
+    const all=DATA.meta.library;
+    const list=items.map(m=>{
+      const live=m.kind==="module"||m.kind==="architecture",inUse=r.active.includes(m.id);
+      return `<article class="panel-card item"><div class="toolbar">${badge(kinds[m.kind],live?"tag-ok":"tag-l2")}${inUse?badge("本配置","tag-motif"):""}<b>${esc(m.id.slice(6))}</b></div><p>${esc(m.desc)}</p>
+        <div class="toolbar">${m.labels.slice(1).map(label=>`<button class="label" data-label="${esc(label)}">${esc(label)}</button>`).join("")}</div>
+        <code>${esc(m.pattern)}</code>
+        <details><summary>定义 · ${esc(m.version)}</summary><pre>${esc(pretty(m))}</pre></details>
+        <div class="toolbar">${live?btn("查看运行样例",`data-example="${esc(m.id)}"`):m.files_hit?btn(`${m.files_hit} 份归档`,`data-hit="${esc(m.id)}"`):badge(m.kind==="operator"?"按参数检查":"无归档命中")}
+        ${btn(picked.has(m.id)?"移出清单":"加入清单",`data-pick="${esc(m.id)}"`,picked.has(m.id))}</div></article>`;
     }).join("");
+    $("libraryBody").innerHTML=`<div class="toolbar" style="margin:8px 0">${["all","architecture","module","fragment","legacy","operator"].map(k=>btn(k==="all"?"全部 "+all.total:kinds[k]+" "+all.registered[k],`data-group="${k}"`,state.group===k)).join("")}
+    ${state.libraryLabel?btn(state.libraryLabel+" ×",'data-label=""',true):""}<span class="muted">${items.length} 项</span></div>
+    <div class="catalogue">${list||"没有匹配项。"}</div>`;
+    $("manifestTools").innerHTML=btn("选取当前配置",'data-action="choose"')+copyBtn("manifest",`复制 Context 清单 (${picked.size})`)+(picked.size?btn("清空",'data-action="empty"'):"");
   }
-
-  function renderHeader(rec, compiled) {
-    document.getElementById("recTitle").textContent = `${rec.id} · ${rec.name}`;
-    document.getElementById("recDesc").textContent = rec.status === "reference" ? "示范 · 不计入语料统计" : rec.path;
-    const c = compiled.counts;
-    const mEntries = rec.motifs ? Object.entries(rec.motifs) : [];
-    const mSum = mEntries.reduce((a, [, v]) => a + v, 0);
-    document.getElementById("recBadges").innerHTML = `
-      <span class="tag tag-l1">${esc(statusText[rec.status])}</span>
-      <span class="tag tag-l2">${c.l2} 处拓扑</span>
-      <span class="tag tag-l3">${c.l3} 个算子</span>
-      ${mSum ? `<span class="tag tag-motif">${mSum} 处 Motif</span>` : ""}
-    `;
-  }
-
-  function renderTabBody(rec, compiled) {
-    const box = document.getElementById("tabContent");
-    const c = compiled.counts;
-    const hasM = Boolean(rec.fprog);
-    document.getElementById("tabStatus").textContent =
-      `${statusText[rec.status]} · ${compiled.treeNodes.length} 个可视节点`;
-
-    if (state.activeTab === "diagram") {
-      const sel = compiled.treeNodes.find(n => n.id === state.selectedNodeId) || compiled.treeNodes[0];
-      const pyText = pythonSource(rec);
-      box.innerHTML = `
-        <div class="split-grid">
-          <div class="panel-card">
-            <div class="panel-head">
-              <span>决策树</span>
-              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-                <button type="button" class="btn btn-sm ${!state.useMotifView ? "active" : ""}" data-set-motif-view="0">展开视图</button>
-                <button type="button" class="btn btn-sm ${state.useMotifView ? "motif-active" : ""}" data-set-motif-view="1" ${rec.fprog ? "" : "disabled"}>Motif 视图</button>
-              </div>
-            </div>
-            <div class="panel-legend">紫色卡片可逐层拆开，选择节点查看源记录。</div>
-            <div class="svg-stage">${renderTreeSvg(compiled.treeNodes)}</div>
-          </div>
-          <div class="panel-card">
-            <div class="panel-head">
-              <span>拓扑流 · 结构视图</span>
-              <span class="tag tag-ok">紫框: 白盒 Motif / buffer · 红线: +res · 蓝线: @id复用</span>
-            </div>
-            <div class="panel-legend">连线来自当前结构，实际执行以生成的候选为准。</div>
-            <div class="svg-stage">${renderCircuitSvg(compiled.flowBlocks, compiled.flowFrames, compiled.flowEdges)}</div>
-          </div>
-        </div>
-        <div class="inspector-bar">
-          <div class="rh-row">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <span class="tag ${sel.level === 5 ? "tag-motif" : (sel.level === 2 ? "tag-l2" : (sel.level === 3 ? "tag-l3" : "tag-l1"))}">${esc(sel.badge)}</span>
-              <strong style="font-family:var(--mono)">${esc(sel.title)}</strong>
-              <span style="color:var(--ink-2);font-size:12px">${esc(sel.sub)}</span>
-              ${sel.motifKey ? `<button type="button" class="btn btn-sm motif-active" data-toggle-motif="${esc(sel.motifKey)}">${sel.isExpandedMotif ? "合起" : "拆一层"}</button>` : ``}
-            </div>
-            <div style="display:flex;gap:6px">
-              <button type="button" class="btn btn-sm" data-copy="cfg-json">复制当前 CFG JSON</button>
-              <button type="button" class="btn btn-sm" data-copy="canon-py" ${rec.py ? "" : "disabled"}>复制归档 Python</button>
-            </div>
-          </div>
-          <div class="code-grid-2">
-            <pre class="code-pre" style="max-height:136px">${esc(sel.jsonSnippet || "")}</pre>
-            <pre class="code-pre" style="max-height:136px">${esc(pyText.split(String.fromCharCode(10)).slice(0, 14).join(String.fromCharCode(10)))}</pre>
-          </div>
-        </div>
-      `;
-      return;
-    }
-
-    if (state.activeTab === "pareto") {
-      const c = DATA.meta.audit.counts;
-      const ops = DATA.meta.l3.map(op=>[op,DATA.records.filter(r=>r.l3.includes(op)).length]);
-      const opts = DATA.records.filter(r=>r.arch === "pytorch_nn_module" || r.arch === "pytorch_functional_pipeline");
-      const sources = [...new Set(opts.flatMap(x=>x.l3))].sort();
-      const counts = sources.map(x=>[x,opts.filter(r=>r.l3.includes(x)).length]).sort((a,b)=>b[1]-a[1]);
-      box.innerHTML = `<div class="panel-card"><div class="panel-head">CFG 2.0 · ${DATA.meta.l2.length} 个组合子，${ops.length} 个原语</div>
-        <div style="padding:12px;line-height:2"><strong>组合子</strong><br>${DATA.meta.l2.map(esc).join(" · ")}<br><strong>原语</strong><br>${ops.map(o=>esc(o[0])).join(" · ")}</div></div>
-        <div class="panel-card"><div class="panel-head">原始 PyTorch 树 · ${c.pytorch} 份，按含此名称的文件计数</div>
-        <div style="padding:12px"><table class="audit-tbl"><thead><tr><th>归约前的名称</th><th>文件数</th><th>占比</th></tr></thead>
-        <tbody>${counts.map(([op,n])=>`<tr><td>${esc(op)}</td><td>${n}</td><td>${(n/c.pytorch*100).toFixed(1)}%</td></tr>`).join("")}</tbody></table></div></div>`;
-      return;
-    }
-    if (state.activeTab === "motifs") {
-      const mr = DATA.motifReport;
-      box.innerHTML = `
-        <div class="metrics-strip">
-          <div class="metric-box">
-            <div class="metric-label">白盒 Motif 标准库总数</div>
-            <div class="metric-val">${mr.per_motif_stats.length} 个</div>
-            <div class="metric-sub">${DATA.meta.audit.matched_kinds} 个命中语料</div>
-          </div>
-          <div class="metric-box"><div class="metric-label">结构还原</div><div class="metric-val">${DATA.meta.audit.counts.roundtrip} 份</div>
-            <div class="metric-sub">未编辑的树逐份还原</div></div>
-          <div class="metric-box"><div class="metric-label">单字段修改</div><div class="metric-val">${DATA.meta.audit.counts.propagated} 生效</div>
-            <div class="metric-sub">${DATA.meta.audit.counts.rejected} 次明确拒绝</div></div>
-          <div class="metric-box"><div class="metric-label">语料命中</div><div class="metric-val">${mr.total_motif_instances_folded} 处</div>
-            <div class="metric-sub">${mr.files_compressed_by_motifs} 份归档</div></div>
-        </div>
-        <div class="panel-card">
-          <div class="panel-head">
-            <span>Motif 注册表 · T4 至 T1</span>
-            <span class="tag tag-motif">结构命中统计</span>
-          </div>
-          <div style="padding:12px;overflow-x:auto">
-            <table class="audit-tbl">
-              <thead>
-                <tr>
-                  <th>白盒 Motif 算子 ID</th>
-                  <th>适用领域</th>
-                  <th>全库实测命中 (文件数 / 折叠次数)</th>
-                  <th>定义中的结构</th>
-                  <th>功能说明</th>
-                  <th>操作</th>
-                </tr>
-              </thead>
-              <tbody style="font-family:var(--mono)">
-                ${mr.per_motif_stats.map(m => `
-                  <tr>
-                    <td><strong style="color:var(--motif)">T${m.tier} · ${esc(m.id)}</strong></td>
-                    <td>${esc(m.category)}</td>
-                    <td>${m.instances_folded > 0 ? `<span class="tag tag-ok">${m.files_hit} 份 / ${m.instances_folded} 处</span>` : `<span class="tag">暂无语料命中</span>`}</td>
-                    <td>${esc(m.pattern)}</td>
-                    <td style="font-family:var(--sans)">${esc(m.desc)}</td>
-                    <td>${m.files_hit > 0 ? `<button type="button" class="btn btn-sm motif-active" data-filter-motif="${esc(m.id)}">查看命中模型</button>` : `<span style="color:var(--ink-3);font-size:11px">仅注册</span>`}</td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-      return;
-    }
-
-    if (state.activeTab === "code") {
-      const pyText = pythonSource(rec);
-      box.innerHTML = `
-        <div class="code-grid-2">
-          <div class="panel-card">
-            <div class="panel-head">
-              <span>${esc(rec.id)} · ${state.useMotifView && rec.fprog ? "Motif JSON" : "CFG 2.0 JSON"}</span>
-              <div style="display:flex;gap:5px">
-                <button type="button" class="btn btn-sm ${!state.useMotifView ? "active" : ""}" data-set-motif-view="0">展开 JSON</button>
-                <button type="button" class="btn btn-sm ${state.useMotifView ? "motif-active" : ""}" data-set-motif-view="1" ${rec.fprog ? "" : "disabled"}>Motif JSON</button>
-                <button type="button" class="btn btn-sm" data-copy="cfg-json">复制 JSON</button>
-              </div>
-            </div>
-            <pre class="code-pre">${esc(JSON.stringify(compiled.fullDoc, null, 2))}</pre>
-          </div>
-          <div class="panel-card">
-            <div class="panel-head">
-              <span>${esc(rec.id)} · 归档 Python · 未随视图重写</span>
-              <button type="button" class="btn btn-sm" data-copy="canon-py" ${rec.py ? "" : "disabled"}>复制 Python</button>
-            </div>
-            <pre class="code-pre">${esc(pyText)}</pre>
-          </div>
-        </div>
-      `;
-      return;
-    }
-
-    if (state.activeTab === "github") {
-      const meta=DATA.meta, a=meta.audit.counts;
-      box.innerHTML=`<div class="panel-card"><div class="panel-head">版本与验证范围</div>
-      <div style="padding:16px;line-height:1.9;overflow-wrap:anywhere">
-        <p>语法 <a href="https://github.com/MetaCircleAI/task-infra/tree/${esc(meta.taskCommit)}/grammars/cfg20" target="_blank" rel="noreferrer">task-infra · ${esc(meta.taskCommit.slice(0,8))}</a>　数据 <a href="https://github.com/MetaCircleAI/cfg-baselines-1197/tree/main/dataset/cfg20" target="_blank" rel="noreferrer">cfg-baselines-1197</a></p>
-        <p>原包 SHA-256 <code>${esc(meta.source)}</code></p>
-        <p>${a.roundtrip} 份原树通过折叠和还原。${a.pytorch} 份 PyTorch 记录中，${a.open_slots} 份留有未解析槽位，${a.closed_names_only} 份通过原语名称检查，其中 ${a.identity_only} 份仅有直通节点。</p>
-        <p>Python 来自原包的规范化源码。切换展开层级只改变显示。训练与数值等价需在对应宿主另行验证。</p>
-      </div></div>`;
+  function renderTabBody(r,c){
+    const v=c.view;
+    const host=r.trial;
+    const sel=c.treeNodes.find(n=>n.id===state.selectedNodeId)||c.treeNodes[0];
+    const box=$("tabContent");
+    const inRange=i=>i>=sel.lines[0]&&i<=sel.lines[1];
+    $("tabStatus").innerHTML=variants(r);
+    if(state.activeTab==="diagram"){
+      const lines=v.source.split("\n");
+      const [lo,hi]=sel.lines;
+      box.innerHTML=`<div class="split-grid diagram-area">
+       <div class="panel-card"><div class="panel-head"><span>决策树</span><div class="toolbar">${switcher(r)}${copyBtn("mermaid","复制 Mermaid")}</div></div>
+       <div class="svg-stage" id="decision">${renderTreeSvg(c.treeNodes)}</div></div>
+       <div class="panel-card"><div class="panel-head"><span>拓扑流</span><span class="mini">${r.verification?esc(r.verification.input.join("×")+" → "+r.verification.output.join("×")):"展开结构"}</span></div>
+       <div class="svg-stage" id="topology">${renderCircuitSvg(c.flowBlocks,c.flowFrames,c.flowEdges)}</div></div></div>
+       <div class="inspector-bar"><div class="panel-head"><div class="toolbar">${badge(sel.badge,sel.level===5?"tag-motif":"tag-l2")}<strong>${esc(sel.title)}</strong>
+       <span class="muted">${sel.scope.length?"调用处 · ":""}第 ${lo}${lo===hi?"":"–"+hi} 行</span>
+       ${sel.motifKey?btn(sel.isExpandedMotif?"合起":"拆一层",`data-toggle-motif="${esc(sel.motifKey)}"`):""}</div>
+       <div class="toolbar">${host?badge("blocks  2 → 3","tag-l3"):""}${btn("定位 JSON",'data-go="json"')}${copyBtn("json","复制源码")}</div></div>
+       ${sourceHTML(lines.slice(lo-1,hi).join("\n"),()=>false,lo-1)}</div>`;
+    }else if(state.activeTab==="json"){
+      box.innerHTML=`<div class="toolbar" style="margin-bottom:8px">${switcher(r)}${host?badge("blocks  2 → 3 · 其余字段一致","tag-l3"):""}</div>`+
+        sourcePanel("CFG 2.0",v.source,"json","SHA-256  "+v.source_sha256,(i,t)=>sel.id!=="root"?inRange(i):Boolean(host&&t.includes('"blocks"')))+
+        (r.normalized?`<details style="margin-top:10px"><summary>正规化结果</summary>${sourcePanel("原语表示",pretty(r.normalized),"normalized")}</details>`:"");
+    }else if(state.activeTab==="python"){
+      const generated=r.status==="executable";
+      box.innerHTML=(r.generated?sourcePanel("生成的 candidate.py · 仅静态编译",r.generated,"generated",r.hashes.generated):"")+
+        (r.reason?`<div class="panel-card note">当前无法生成候选。${esc(r.reason)}</div>`:"")+
+        (r.py?sourcePanel(r.dom==="author"?"candidate.py · native=True · 手工迁移":generated?"candidate.py · CPU 已运行":"归档 Python",r.py,"python","SHA-256  "+(generated?r.hashes.generated:r.hashes.canonical)):'<div class="panel-card note">这份结构示例没有配套的候选 Python。</div>');
+    }else if(["trainer","val"].includes(state.activeTab)){
+      const key=state.activeTab;
+      box.innerHTML=host?sourcePanel(key+".py · 固定宿主",host[key],key,"SHA-256  "+host.sha256[key+".py"],(i,t)=>/from candidate import|Candidate\(|(?:logits|pred) = model\(/.test(t))+
+          sourcePanel("当前配置 · 单步 CPU 记录",pretty(host.metrics)):'<div class="panel-card note">该条目未绑定独立宿主。</div>';
+    }else if(state.activeTab==="tokens"){
+      box.innerHTML=renderTokens(r);
+    }else if(state.activeTab==="context"){
+      const defs=r.active.map(k=>dict.get(k));
+      box.innerHTML=`<div class="panel-card" style="margin-bottom:12px"><div class="panel-head">本配置激活 ${defs.length} / ${library().length}<div class="toolbar">${btn("浏览 Motif 库",'data-go="motifs"')}</div></div>
+      <div class="note">${defs.length?defs.map(m=>badge(m.id,r.context.motifs.includes(m.id)?"tag-motif":"tag-l2")).join(" "):"没有激活的 Motif。"}</div>
+      <div class="foot">紫色为直接引用，绿色为依赖。版本 ${DATA.meta.taskCommit.slice(0,9)} · 记录 SHA-256  ${esc(r.binding)}</div></div>`+
+      (r.context?sourcePanel("context · 版本锁定",pretty(r.context),"ctx")+sourcePanel("定义与依赖",pretty(defs),"defs"):"")+
+      (r.verification?sourcePanel("CPU 记录",pretty(r.verification)):"");
+    }else if(state.activeTab==="motifs"){
+      box.innerHTML=`<div class="panel-card"><div class="panel-head"><div class="toolbar"><input class="search-box" id="librarySearch" placeholder="按名称、标签、用途筛选" aria-label="搜索 Motif" value="${esc(state.libraryQuery)}"></div><div class="toolbar" id="manifestTools"></div></div>
+      <div class="panel-legend">清单只用于导出，不改变当前运行记录。${DATA.examples.length} 份样例通过 CPU 检查，${DATA.meta.library.corpus.matched_files} 份归档匹配到结构。</div></div><div id="libraryBody"></div>`;
+      showLibrary(r);
     }
   }
 
-  function renderAll() {
-    if (!DATA) return;
-    if (!state.activeId && DATA.records.length) {
-      state.activeId = DATA.reference.id;
-    }
-    const rec = getActiveRecord();
-    const compiled = layoutRecord(rec);
-    renderSidebar();
-    renderHeader(rec, compiled);
-    document.querySelectorAll("#tabsList .tab-btn").forEach(b => {
-      b.classList.toggle("active", b.getAttribute("data-tab") === state.activeTab);
+  function pickRow(id,keep=false){
+    state.activeId=id;
+    state.selectedNodeId="root";state.collapsedIds.clear();state.expandedMotifNodes.clear();state.useMotifView=true;
+    const r=getActiveRecord();
+    if(!keep||["motifs","context"].includes(state.activeTab)||(!hasHost(r)&&["trainer","val"].includes(state.activeTab)))state.activeTab="diagram";
+    // Open the first tier of runnable examples to show the decisions immediately.
+    if(r.status==="executable")for(const n of r.view.nodes)if(n.motifKey&&!n.scope.length)state.expandedMotifNodes.add(n.motifKey);
+    state.tokenSession=false;$("tabContent").scrollTop=0;
+  }
+  function renderAll(){
+    if(!DATA)return;
+    if(!dict.size)for(const m of library())dict.set(m.id,m);
+    if(!state.activeId)pickRow(DATA.trials[0].id);
+    const r=getActiveRecord();
+    renderSidebar();renderHeader(r);
+    document.querySelectorAll("#tabsList .tab-btn").forEach(b=>{
+      const id=b.getAttribute("data-tab");
+      b.classList.toggle("active",id===state.activeTab);
+      b.hidden=["trainer","val"].includes(id)&&!hasHost(r);
     });
-    const mBtn = document.getElementById("btnToggleMotifMode");
-    mBtn.disabled = !rec.fprog;
-    mBtn.classList.toggle("motif-active", state.useMotifView);
-    mBtn.textContent = state.useMotifView ? "Motif 视图" : "展开视图";
-    document.getElementById("btnFilterMotifOnly").classList.toggle("active", state.onlyMotifHit);
-    document.getElementById("btnToggleL4").classList.toggle("active", state.showL4);
-    document.getElementById("btnFilterReord").classList.toggle("active", state.onlyReordered);
-    document.getElementById("zoomLabel").textContent = Math.round(state.zoom * 100) + "%";
-    renderTabBody(rec, compiled);
+    $("btnToggleL4").classList.toggle("active",state.showL4);
+    $("zoomLabel").textContent=Math.round(state.zoom*100)+"%";
+    const old=[$("decision"),$("topology")].map(el=>el&&[el.scrollTop,el.scrollLeft]);
+    renderTabBody(r,layoutRecord(r));
+    if(state.activeTab==="diagram"){
+      [$("decision"),$("topology")].forEach((el,i)=>{if(el&&old[i]){el.scrollTop=old[i][0];el.scrollLeft=old[i][1];}});
+    }
+    if(state.activeTab==="json"&&state.selectedNodeId!=="root"){
+      const active=document.querySelector(".source .line.active");
+      if(active)active.scrollIntoView({block:"center",inline:"nearest"});
+    }
   }
-
-  document.addEventListener("input", (ev) => {
-    if (ev.target.id === "searchInput") {
-      state.searchQuery = ev.target.value;
-      state.pageLimit = 120;
-      renderSidebar();
-    } else if (ev.target.id === "paretoSlider") {
-      state.paretoBudgetK = Number(ev.target.value);
-      renderAll();
+  function reset(){
+    state.domainFilter="all";state.searchQuery=$("searchInput").value="";state.pageLimit=120;state.motifFilter="";
+  }
+  function dom(id){
+    state.domainFilter=id;state.pageLimit=120;state.motifFilter="";renderSidebar();
+    $("challengeList").scrollTop=0;
+  }
+  document.addEventListener("input",ev=>{
+    if(ev.target.id==="searchInput"){state.searchQuery=ev.target.value;state.pageLimit=120;renderSidebar();$("challengeList").scrollTop=0;}
+    if(ev.target.id==="librarySearch"){state.libraryQuery=ev.target.value;showLibrary(getActiveRecord());}
+  });
+  document.addEventListener("change",ev=>{
+    if(ev.target.id==="archiveDomain")dom(ev.target.value);
+  });
+  document.addEventListener("keydown",ev=>{
+    if(ev.key==="Enter"&&ev.target.matches(".tree-node-g"))ev.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+    if(ev.key==="/"&&!["INPUT","SELECT","TEXTAREA"].includes(ev.target.tagName)&&DATA){ev.preventDefault();$("searchInput").focus();}
+    if(ev.target.id==="searchInput"&&ev.key==="Enter"){const r=getFilteredRecords()[0];if(r){pickRow(r.id);renderAll();}}
+  });
+  document.addEventListener("click",ev=>{
+    if(!DATA)return;
+    const b=ev.target.closest("button,[data-toggle-motif],[data-toggle-collapse],.tree-node-g");
+    if(!b)return;
+    const r=getActiveRecord(),v=graph(r),d=b.dataset;
+    if(d.copy){
+      const text=({json:()=>v.source,mermaid:()=>v.mermaid,python:()=>r.py,generated:()=>r.generated,trainer:()=>r.trial.trainer,val:()=>r.trial.val,
+        ctx:()=>pretty(r.context),defs:()=>pretty(r.active.map(k=>dict.get(k))),normalized:()=>pretty(r.normalized),manifest:()=>pretty(pickManifest()),
+        tokens:()=>JSON.stringify(currentSymbols(r).rows.flatMap(l=>l.tokens))})[d.copy];
+      if(text)copyText(text(),d.copy);
+      return;
+    }
+    if(d.dom){dom(d.dom);return;}
+    if(d.recid)pickRow(d.recid,true);
+    else if(d.tab||d.go){state.activeTab=d.tab||d.go;$("tabContent").scrollTop=0;}
+    else if(d.view){state.useMotifView=d.view==="1";state.selectedNodeId="root";state.collapsedIds.clear();}
+    else if(d.stream)state.tokenSession=d.stream==="1";
+    else if(d.toggleMotif){
+      const key=d.toggleMotif;
+      if(state.expandedMotifNodes.has(key))state.expandedMotifNodes.delete(key);else state.expandedMotifNodes.add(key);
+      state.selectedNodeId=v.nodes.find(n=>n.motifKey===key).id;
+    }else if(d.toggleCollapse){
+      if(state.collapsedIds.has(d.toggleCollapse))state.collapsedIds.delete(d.toggleCollapse);else state.collapsedIds.add(d.toggleCollapse);
+    }else if(d.nodeId){
+      state.selectedNodeId=d.nodeId;
+      const n=v.nodes.find(n=>n.id===d.nodeId);
+      if(n)for(const k of n.scope)state.expandedMotifNodes.add(k);
+      if(n&&n.scope.length)state.collapsedIds.clear();
+      if(n?.level===3&&!state.showL4&&v.nodes.some(t=>t.level===4&&t.parentId===n.id)){state.showL4=true;state.hideAllParams=false;}
+    }else if(d.example||d.hit){
+      reset();
+      if(d.hit)state.motifFilter=d.hit;
+      const chosen=d.example||DATA.records.find(x=>x.motifs[d.hit]).id;
+      pickRow(chosen);$("challengeList").scrollTop=0;
+    }else if(d.group||d.label!==undefined||d.pick||["choose","empty"].includes(d.action)){
+      if(d.group){state.group=d.group;state.libraryLabel="";}
+      if(d.label!==undefined)state.libraryLabel=d.label;
+      if(d.pick){if(picked.has(d.pick))picked.delete(d.pick);else picked.add(d.pick);}
+      if(d.action==="choose"){picked.clear();for(const k of r.context?.motifs||[])picked.add(k);}
+      if(d.action==="empty")picked.clear();
+      const py=$("tabContent").scrollTop;
+      showLibrary(r);$("tabContent").scrollTop=d.pick?py:0;return;
+    }else if(d.action==="more"){state.pageLimit+=200;renderSidebar();return;}
+    else if(d.action==="clear"||d.action==="reset"){reset();renderSidebar();return;}
+    else if(b.id==="btnToggleL4"){state.showL4=!state.showL4;state.hideAllParams=!state.showL4;}
+    else if(b.id==="btnZoomIn"||b.id==="btnZoomOut")state.zoom=Math.max(.6,Math.min(1.8,Math.round((state.zoom+(b.id==="btnZoomIn"?.1:-.1))*10)/10));
+    else return;
+    renderAll();
+    if(d.nodeId&&b.closest("#topology")){
+      document.querySelector('#decision [data-node-id="'+d.nodeId+'"]')?.scrollIntoView({block:"center",inline:"nearest"});
+    }
+    if(d.recid||d.hit||d.example){
+      for(const id of ["decision","topology"]){const elem=$(id);if(elem){elem.scrollTop=0;elem.scrollLeft=0;}}
+      if(d.hit||d.example)document.querySelector(".ch-card.active")?.scrollIntoView({block:"nearest"});
     }
   });
-
-  document.addEventListener("click", (ev) => {
-    const mExpBtn = ev.target.closest("[data-toggle-motif]");
-    if (mExpBtn) {
-      ev.stopPropagation();
-      const mk = mExpBtn.getAttribute("data-toggle-motif");
-      if (state.expandedMotifNodes.has(mk)) state.expandedMotifNodes.delete(mk);
-      else state.expandedMotifNodes.add(mk);
-      renderAll();
-      return;
-    }
-    const setMvBtn = ev.target.closest("[data-set-motif-view]");
-    if (setMvBtn) {
-      state.useMotifView = setMvBtn.getAttribute("data-set-motif-view") === "1";
-      state.selectedNodeId = "root";
-      renderAll();
-      return;
-    }
-    const filtMBtn = ev.target.closest("[data-filter-motif]");
-    if (filtMBtn) {
-      const mid = filtMBtn.getAttribute("data-filter-motif");
-      state.motifFilter = mid;
-      state.onlyReordered = false;
-      document.getElementById("searchInput").value = state.searchQuery = "";
-      state.domainFilter = "all";
-      state.useMotifView = true;
-      const firstHit = DATA.records.find(r => r.motifs && r.motifs[mid]);
-      if (firstHit) state.activeId = firstHit.id;
-      state.activeTab = "diagram";
-      state.selectedNodeId = "root";
-      renderAll();
-      return;
-    }
-    const colBtn = ev.target.closest("[data-toggle-collapse]");
-    if (colBtn) {
-      ev.stopPropagation();
-      const cid = colBtn.getAttribute("data-toggle-collapse");
-      if (state.collapsedIds.has(cid)) state.collapsedIds.delete(cid);
-      else state.collapsedIds.add(cid);
-      renderAll();
-      return;
-    }
-    const nodeG = ev.target.closest(".tree-node-g");
-    if (nodeG) {
-      state.selectedNodeId = nodeG.getAttribute("data-node-id");
-      renderAll();
-      return;
-    }
-    const domBtn = ev.target.closest("[data-dom]");
-    if (domBtn) {
-      state.domainFilter = domBtn.getAttribute("data-dom");
-      state.pageLimit = 120;
-      renderSidebar();
-      return;
-    }
-    const recBtn = ev.target.closest("[data-recid]");
-    if (recBtn) {
-      state.activeId = recBtn.getAttribute("data-recid");
-      if (state.activeTab !== "code") state.activeTab = "diagram";
-      state.collapsedIds.clear();
-      state.selectedNodeId = "root";
-      renderAll();
-      return;
-    }
-    const jumpA = ev.target.closest("[data-jump]");
-    if (jumpA) {
-      ev.preventDefault();
-      state.activeId = jumpA.getAttribute("data-jump");
-      state.activeTab = "diagram";
-      state.collapsedIds.clear();
-      state.selectedNodeId = "root";
-      renderAll();
-      return;
-    }
-    const tabBtn = ev.target.closest(".tab-btn[data-tab]");
-    if (tabBtn) {
-      state.activeTab = tabBtn.getAttribute("data-tab");
-      renderAll();
-      return;
-    }
-    const pmodeBtn = ev.target.closest("[data-pmode]");
-    if (pmodeBtn) {
-      state.paretoMode = pmodeBtn.getAttribute("data-pmode");
-      state.paretoBudgetK = state.paretoMode === "algebraic_core" ? 55 : 77;
-      renderAll();
-      return;
-    }
-    const setkBtn = ev.target.closest("[data-setk]");
-    if (setkBtn) {
-      state.paretoBudgetK = Number(setkBtn.getAttribute("data-setk"));
-      renderAll();
-      return;
-    }
-    const copyBtn = ev.target.closest("[data-copy]");
-    if (copyBtn) {
-      const rec = getActiveRecord();
-      const compiled = layoutRecord(rec);
-      if (copyBtn.getAttribute("data-copy") === "cfg-json") copyText(JSON.stringify(compiled.fullDoc, null, 2), "CFG JSON");
-      else copyText(pythonSource(rec), "规范化 Python");
-      return;
-    }
-    const actBtn = ev.target.closest("[data-action]");
-    if (actBtn) {
-      const act = actBtn.getAttribute("data-action");
-      if (act === "load-more") { state.pageLimit += 200; renderSidebar(); }
-      else if (act === "clear-motif-filter") { state.motifFilter = ""; renderAll(); }
-      return;
-    }
-    if (ev.target.id === "btnToggleMotifMode") { state.useMotifView = !state.useMotifView; state.selectedNodeId = "root"; renderAll(); }
-    else if (ev.target.id === "btnFilterMotifOnly") { state.onlyMotifHit = !state.onlyMotifHit; state.pageLimit = 120; renderAll(); }
-    else if (ev.target.id === "btnToggleL4") { state.showL4 = !state.showL4; renderAll(); }
-    else if (ev.target.id === "btnFilterReord") { state.onlyReordered = !state.onlyReordered; state.pageLimit = 120; renderAll(); }
-    else if (ev.target.id === "btnZoomOut") { state.zoom = Math.max(0.6, Math.round((state.zoom - 0.15) * 100) / 100); renderAll(); }
-    else if (ev.target.id === "btnZoomIn") { state.zoom = Math.min(1.45, Math.round((state.zoom + 0.15) * 100) / 100); renderAll(); }
-  });
-
+  function validate(payload){
+    if(payload.meta.exportVersion!==2||payload.meta.library.total!==payload.motifReport.per_motif_stats.length||payload.examples.length!==payload.meta.library.cpu||!payload.trials.length)throw new Error("工作台与数据版本不一致，请刷新。");
+    return payload;
+  }
   async function unlockWithGitHubToken() {
     const repo = "MetaCircleAI/cfg-baselines-1197";
     const input = document.getElementById("ghTokenInput");
@@ -1087,7 +828,7 @@ html, body {
     btn.textContent="正在验证仓库权限…";
     try {
       const get = async (path,raw=false) => {
-        const r=await fetch("https://api.github.com/repos/"+repo+path,{headers:{Authorization:"Bearer "+tok,Accept:raw?"application/vnd.github.raw+json":"application/vnd.github+json"},cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer"});
+        const r=await fetch("https://api.github.com/repos/"+repo+path,{headers:{Authorization:"Bearer "+tok,Accept:raw?"application/vnd.github.raw":"application/vnd.github+json"},cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer"});
         if(!r.ok) throw new Error("读取私有仓库失败（HTTP "+r.status+"），请确认 Contents 只读权限。");
         return r;
       };
@@ -1104,7 +845,7 @@ html, body {
       if(payload.meta.schema!=="cfg/2.0" || manifest.taskCommit!==payload.meta.taskCommit ||
          !/^[a-f0-9]{40}$/.test(payload.meta.taskCommit) || payload.records.length!==payload.meta.audit.counts.roundtrip)
         throw new Error("CFG 版本或数量校验失败");
-      DATA=payload;
+      DATA=validate(payload);
       renderAll();
       document.getElementById("authGate").hidden=true;
     } catch (ex) {
