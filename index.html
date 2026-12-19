@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dHsiXGGJMm1JFFc4Hy6aFIF3zCRYnCA/YxeBnspO000='; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5WZrfCAP0072XdN//MHc+gXuZy45Arql357uMRhMsUU='; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CFG 2.0 · AGY Paper 工作台</title>
 <style>
@@ -572,7 +572,7 @@ a{color:var(--l2)}
   const dict=new Map();
   const definitions=r=>r.declared||r.active.map(k=>dict.get(k));
   const diffLabel=r=>r.edit?r.edit.field+"  "+r.edit.before+" → "+r.edit.after:r.trial?"blocks  2 → 3":"";
-  const evidenceLabel=r=>r.imported?"静态导入 · 对拍通过":r.dom==="author"?(r.verification?.direct_author_comparison===false?"改参执行 · 3 种子":"作者对拍 · 3 种子"):statusText[r.status];
+  const evidenceLabel=r=>r.fixedInterface?"含固定接口 · 对拍通过":r.imported?"静态导入 · 对拍通过":r.dom==="author"?(r.verification?.direct_author_comparison===false?"改参执行 · 3 种子":"作者对拍 · 3 种子"):statusText[r.status];
   const sessionFor=r=>r.groupKey?DATA.authorSessions[r.groupKey]:r.trial?DATA.session:null;
 
   const picked=new Set();
@@ -682,7 +682,7 @@ a{color:var(--l2)}
        <div class="toolbar">${diffLabel(r)?badge(diffLabel(r),"tag-l3"):""}${btn("定位 JSON",'data-go="json"')}${copyBtn("json","复制源码")}</div></div>
        ${sourceHTML(lines.slice(lo-1,hi).join("\n"),()=>false,lo-1)}</div>`;
     }else if(state.activeTab==="json"){
-      box.innerHTML=`<div class="toolbar" style="margin-bottom:8px">${switcher(r)}${diffLabel(r)?badge(diffLabel(r)+" · 单字段修改","tag-l3"):""}</div>`+
+      box.innerHTML=`<div class="toolbar" style="margin-bottom:8px">${switcher(r)}${diffLabel(r)?badge(diffLabel(r),"tag-l3"):""}</div>`+
         sourcePanel("CFG 2.0",v.source,"json","SHA-256  "+v.source_sha256,(i,t)=>sel.id!=="root"?inRange(i):Boolean((host&&t.includes('"blocks"'))||(r.edit&&t.includes('"params":{"'+r.edit.field+'":'))))+
         (r.normalized?`<details style="margin-top:10px"><summary>正规化结果</summary>${sourcePanel("原语表示",pretty(r.normalized),"normalized")}</details>`:"");
     }else if(state.activeTab==="python"){
@@ -690,6 +690,7 @@ a{color:var(--l2)}
       box.innerHTML=(r.generated?sourcePanel("生成的 candidate.py · 仅静态编译",r.generated,"generated",r.hashes.generated):"")+
         (r.reason?`<div class="panel-card note">当前无法生成候选。${esc(r.reason)}</div>`:"")+
         (r.py?sourcePanel(r.dom==="author"?"candidate.py · native=True · 手工迁移":r.imported?"candidate.py · 静态导入 · 对拍通过":generated?"candidate.py · CPU 已运行":"归档 Python",r.py,"python","SHA-256  "+(generated?r.hashes.generated:r.hashes.canonical)):'<div class="panel-card note">这份结构示例没有配套的候选 Python。</div>')+
+        (r.fixedInterface?sourcePanel("fixed_interface.py · 固定输入检查",r.fixedInterface,"fixed","candidate(check_input(x))   ·   SHA-256  "+r.hashes.fixedInterface,(i,line)=>line.startsWith("def check_input")):"")+
         (r.original?`<details open style="margin-top:10px"><summary>作者源文件 · ${esc(r.imported.entry)}</summary>${sourcePanel(r.imported.name,r.original,"original","SHA-256  "+r.hashes.source,(i,line)=>line.startsWith("class "+r.imported.entry+"(")||line.startsWith("def "+r.imported.entry+"("))}</details>`:"");
     }else if(["trainer","val"].includes(state.activeTab)){
       const key=state.activeTab;
@@ -785,7 +786,7 @@ a{color:var(--l2)}
     const r=getActiveRecord(),v=graph(r),d=b.dataset;
     if(d.copy){
       const text=({json:()=>v.source,mermaid:()=>v.mermaid,python:()=>r.py,generated:()=>r.generated,trainer:()=>r.trial.trainer,val:()=>r.trial.val,
-        ctx:()=>pretty(r.context),defs:()=>pretty(definitions(r)),original:()=>r.original,normalized:()=>pretty(r.normalized),manifest:()=>pretty(pickManifest()),
+        ctx:()=>pretty(r.context),defs:()=>pretty(definitions(r)),original:()=>r.original,fixed:()=>r.fixedInterface,normalized:()=>pretty(r.normalized),manifest:()=>pretty(pickManifest()),
         tokens:()=>JSON.stringify(currentSymbols(r).rows.flatMap(l=>l.tokens))})[d.copy];
       if(text)copyText(text(),d.copy);
       return;

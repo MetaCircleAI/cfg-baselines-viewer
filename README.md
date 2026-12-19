@@ -9,3 +9,5 @@ The browser checks the payload against the private manifest and displays compile
 The author view switches between a baseline and its tested parameter change. Each variant carries its own CPU evidence. The import view places generated candidates alongside the original source and links them to their Context. Model-specific names and code come only from the authenticated dataset.
 
 The grammar is maintained under grammars/cfg20 in MetaCircleAI/task-infra.
+
+A statically extracted fixed input check is shown separately from the candidate when available. Both files can be copied individually. The private data bundle binds each file to its own SHA-256.
