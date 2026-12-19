@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CFG 2.2 全库 1,197 Baselines 决策树数据集 · 32 白盒 Motif 自动折叠与算子帕累托工作台 (AGY Paper Edition)</title>
+<style>
+:root {
+  --bg-paper: #FAF8F2;
+  --bg-paper-2: #F3EFE4;
+  --bg-card: #FFFFFF;
+  --bg-code: #F7F4EB;
+  --ink: #18181B;
+  --ink-2: #52524E;
+  --ink-3: #858278;
+  --border: #DED9CC;
+  --border-strong: #B8B1A1;
+  --l1: #3730A3;
+  --l1-bg: #EEF2FF;
+  --l2: #0F766E;
+  --l2-bg: #ECFDF5;
+  --l3: #9A3412;
+  --l3-bg: #FFF7ED;
+  --l4: #52524E;
+  --l4-bg: #F3F4F6;
+  --motif: #6D28D9;
+  --motif-bg: #F5F3FF;
+  --ok: #166534;
+  --ok-bg: #DCFCE7;
+  --warn: #92400E;
+  --warn-bg: #FEF3C7;
+  --err: #991B1B;
+  --err-bg: #FEE2E2;
+  --radius: 8px;
+  --mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Helvetica Neue", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body {
+  margin: 0; padding: 0; height: 100%;
+  background: var(--bg-paper); color: var(--ink);
+  font-family: var(--sans); font-size: 13px; line-height: 1.5;
+}
+.app-shell { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 8px 16px; background: var(--bg-card);
+  border-bottom: 1px solid var(--border); flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 30px; border: 1.5px solid var(--ink); border-radius: 6px;
+  font-family: var(--mono); font-weight: 700; font-size: 11px;
+  background: var(--bg-paper); flex-shrink: 0;
+}
+.brand-title { font-size: 14.2px; font-weight: 700; letter-spacing: -0.01em; }
+.brand-sub { font-size: 11px; color: var(--ink-2); font-family: var(--mono); }
+.top-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.search-box {
+  width: 205px; max-width: 100%; height: 28px; padding: 0 9px;
+  border: 1px solid var(--border-strong); border-radius: 6px;
+  background: var(--bg-paper); color: var(--ink); font-size: 11.5px; outline: none;
+}
+.search-box:focus { border-color: var(--ink); background: var(--bg-card); }
+.pill-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 8px; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--bg-paper); font-size: 11px; color: var(--ink-2);
+  font-family: var(--mono); white-space: nowrap;
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  height: 28px; padding: 0 10px; border: 1px solid var(--border-strong);
+  border-radius: 6px; background: var(--bg-card); color: var(--ink);
+  font-size: 11.5px; font-weight: 500; cursor: pointer; white-space: nowrap;
+}
+.btn:hover { background: var(--bg-paper-2); border-color: var(--ink); }
+.btn.active { background: var(--ink); color: #FAF8F2; border-color: var(--ink); }
+.btn.motif-active { background: var(--motif); color: #FFFFFF; border-color: var(--motif); }
+.btn-sm { height: 24px; padding: 0 8px; font-size: 11px; }
+
+.workspace { display: grid; grid-template-columns: 304px 1fr; flex: 1; min-height: 0; }
+@media (max-width: 880px) {
+  .workspace { grid-template-columns: 1fr; }
+  .sidebar { max-height: 205px; border-right: none !important; border-bottom: 1px solid var(--border); }
+}
+.sidebar {
+  display: flex; flex-direction: column; min-height: 0;
+  border-right: 1px solid var(--border); background: var(--bg-paper);
+}
+.domain-bar {
+  padding: 7px 9px; border-bottom: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; gap: 4px;
+}
+.dom-chip {
+  padding: 2px 7px; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--bg-card); color: var(--ink-2); font-size: 10.5px; cursor: pointer;
+}
+.dom-chip:hover { border-color: var(--ink); color: var(--ink); }
+.dom-chip.active { background: var(--ink); color: #FAF8F2; border-color: var(--ink); }
+.challenge-list {
+  flex: 1; overflow-y: auto; padding: 7px;
+  display: flex; flex-direction: column; gap: 5px;
+}
+.ch-card {
+  padding: 7px 9px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--bg-card); cursor: pointer; text-align: left; width: 100%;
+}
+.ch-card:hover { border-color: var(--border-strong); }
+.ch-card.active { border-color: var(--ink); box-shadow: inset 3px 0 0 var(--ink); background: #FFFDF8; }
+.ch-card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 5px; }
+.ch-title { font-weight: 600; font-size: 11.5px; color: var(--ink); word-break: break-all; }
+.ch-ratio { font-family: var(--mono); font-size: 10px; color: var(--ok); font-weight: 600; white-space: nowrap; }
+.ch-ratio.motif-pill { color: var(--motif); }
+.ch-meta {
+  margin-top: 2px; font-size: 10px; color: var(--ink-2);
+  display: flex; justify-content: space-between; gap: 5px; font-family: var(--mono);
+}
+
+.main-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg-paper); }
+.record-header {
+  padding: 9px 16px; background: var(--bg-card);
+  border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 5px;
+}
+.rh-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.rh-title { font-size: 14.5px; font-weight: 700; margin: 0; }
+.rh-desc { font-size: 11.5px; color: var(--ink-2); margin: 1px 0 0; font-family: var(--mono); word-break: break-all; }
+.rh-badges { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.tag {
+  font-family: var(--mono); font-size: 10.8px; padding: 2px 7px;
+  border-radius: 4px; border: 1px solid var(--border);
+  background: var(--bg-paper); color: var(--ink-2);
+}
+.tag-l1 { background: var(--l1-bg); color: var(--l1); border-color: #C7D2FE; }
+.tag-l2 { background: var(--l2-bg); color: var(--l2); border-color: #A7F3D0; }
+.tag-l3 { background: var(--l3-bg); color: var(--l3); border-color: #FED7AA; }
+.tag-motif { background: var(--motif-bg); color: var(--motif); border-color: #DDD6FE; font-weight: 600; }
+.tag-ok { background: var(--ok-bg); color: var(--ok); border-color: #86EFAC; font-weight: 600; }
+.tag-warn { background: var(--warn-bg); color: var(--warn); border-color: #FDE68A; }
+.tag-err { background: var(--err-bg); color: var(--err); border-color: #FECACA; }
+
+.tabs-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 16px; background: var(--bg-paper-2);
+  border-bottom: 1px solid var(--border); flex-wrap: wrap;
+}
+.tabs-list { display: flex; gap: 4px; flex-wrap: wrap; }
+.tab-btn {
+  padding: 5px 10px; border: 1px solid transparent; border-radius: 6px;
+  background: transparent; color: var(--ink-2); font-size: 12px; font-weight: 500; cursor: pointer;
+}
+.tab-btn:hover { color: var(--ink); background: rgba(255,255,255,0.6); }
+.tab-btn.active { background: var(--bg-card); color: var(--ink); border-color: var(--border-strong); font-weight: 600; }
+.tab-status { font-family: var(--mono); font-size: 11px; color: var(--ink-2); }
+
+.tab-body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 16px; }
+.split-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 12px; min-height: 410px; }
+@media (max-width: 1020px) { .split-grid { grid-template-columns: 1fr; } }
+.panel-card {
+  display: flex; flex-direction: column; background: var(--bg-card);
+  border: 1px solid var(--border); border-radius: var(--radius); min-width: 0; overflow: hidden;
+}
+.panel-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 12px; background: var(--bg-paper-2); border-bottom: 1px solid var(--border);
+  font-size: 12px; font-weight: 600; flex-wrap: wrap;
+}
+.panel-legend {
+  padding: 5px 12px; border-bottom: 1px solid var(--border);
+  font-size: 11px; color: var(--ink-2); background: #FCFBF7;
+}
+.svg-stage { flex: 1; overflow: auto; padding: 12px; background: var(--bg-paper); min-height: 350px; max-height: 520px; }
+.inspector-bar {
+  margin-top: 10px; padding: 10px 12px; background: var(--bg-card);
+  border: 1px solid var(--border-strong); border-radius: var(--radius);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.metrics-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.metric-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 9px 12px; }
+.metric-label { font-size: 11px; color: var(--ink-2); }
+.metric-val { font-family: var(--mono); font-size: 16px; font-weight: 700; margin-top: 2px; }
+.metric-sub { font-size: 10.5px; color: var(--ink-3); font-family: var(--mono); margin-top: 2px; }
+.code-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 960px) { .code-grid-2 { grid-template-columns: 1fr; } }
+.code-pre {
+  margin: 0; padding: 10px 12px; font-family: var(--mono); font-size: 11.5px;
+  line-height: 1.5; background: var(--bg-code); color: var(--ink);
+  overflow: auto; max-height: 440px; white-space: pre;
+}
+.audit-tbl { width: 100%; border-collapse: collapse; font-size: 11.8px; background: var(--bg-card); }
+.audit-tbl th, .audit-tbl td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; }
+.audit-tbl th { background: var(--bg-paper-2); font-weight: 600; }
+
+.auth-gate {
+  position: fixed; inset: 0; background: var(--bg-paper); z-index: 100;
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.auth-card {
+  width: 100%; max-width: 500px; background: var(--bg-card);
+  border: 1.5px solid var(--ink); border-radius: 10px; padding: 22px 24px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+.toast {
+  position: fixed; bottom: 16px; right: 16px; padding: 8px 14px;
+  background: var(--ink); color: #FAF8F2; border-radius: 6px;
+  font-size: 12px; font-family: var(--mono); z-index: 200;
+}
+</style>
+</head>
+<body>
+
+<div id="authGate" class="auth-gate" hidden>
+  <div class="auth-card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <div class="brand-mark">C2.2</div>
+      <div>
+        <div style="font-size:15px;font-weight:700">MetaCircleAI 组织权限验证 · CFG 2.2 全库 1,197 Baselines + 32 Motifs</div>
+        <div style="font-size:11px;color:var(--ink-2);font-family:var(--mono)">Zero-Leakage GitHub API Gate · 静态前端壳源码零私有模型数据</div>
+      </div>
+    </div>
+    <p style="font-size:12.5px;color:var(--ink-2);margin:8px 0 12px">
+      本页面仅存放前端可视化引擎。请输入具备 <code>MetaCircleAI</code> 组织仓库只读权限的 GitHub Personal Access Token（<code>repo</code> / <code>read:org</code>），浏览器直接向 GitHub 官方 API 校验组织访问权限并拉取私有 1,197 决策树与 32-Motif 数据包：
+    </p>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <input id="ghRepoInput" class="search-box" style="width:100%;height:32px;font-family:var(--mono)" value="MetaCircleAI/cfg-baselines-1197" placeholder="私有数据仓库 (MetaCircleAI/cfg-baselines-1197)">
+      <input id="ghTokenInput" class="search-box" type="password" style="width:100%;height:34px;font-family:var(--mono)" placeholder="输入 GitHub Token (ghp_... 或 github_pat_...)">
+      <button id="btnAuthUnlock" class="btn active" type="button" style="height:34px;font-weight:600">验证 MetaCircleAI 权限并加载 1,197 决策树</button>
+      <div id="authErrorMsg" style="font-size:11.5px;color:var(--err);font-family:var(--mono)" hidden></div>
+    </div>
+  </div>
+</div>
+
+<div id="appShell" class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">1197</div>
+      <div>
+        <div class="brand-title">CFG 2.2 全库 1,197 Baselines · 32 白盒 Motif 自动折叠与算子帕累托工作台 (AGY Paper Edition)</div>
+        <div class="brand-sub">100% 双向无损 (1,197/1,197) · 32/32 Motif CPU 前向/梯度 0.0 等价 · L2 严格6非终结原语 (L2叶=0) · 466份自动折叠 998 处 Motif</div>
+      </div>
+    </div>
+    <div class="top-controls">
+      <input id="searchInput" class="search-box" type="search" placeholder="搜索路径 / 模型 / Motif (如 logit_softcap, darcy)…">
+      <button id="btnToggleMotifMode" class="btn btn-sm motif-active" type="button">✦ 自动应用 Motif 折叠树</button>
+      <button id="btnFilterMotifOnly" class="btn btn-sm" type="button">仅看命中 Motif (466)</button>
+      <button id="btnFilterReord" class="btn btn-sm" type="button">仅看重排/清理 (384)</button>
+      <button id="btnToggleL4" class="btn btn-sm active" type="button">显示 L4 值叶</button>
+      <button id="btnZoomOut" class="btn btn-sm" type="button">−</button>
+      <span id="zoomLabel" class="pill-badge">100%</span>
+      <button id="btnZoomIn" class="btn btn-sm" type="button">+</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar">
+      <div id="domainBar" class="domain-bar"></div>
+      <div id="motifFilterBanner" style="padding:5px 10px;font-size:10.8px;font-family:var(--mono);background:var(--motif-bg);color:var(--motif);border-bottom:1px solid #DDD6FE;display:flex;justify-content:space-between;align-items:center" hidden></div>
+      <div id="sidebarCountBar" style="padding:4px 10px;font-size:10.5px;font-family:var(--mono);color:var(--ink-2);border-bottom:1px solid var(--border);background:#FCFBF7;display:flex;justify-content:space-between;align-items:center"></div>
+      <div id="challengeList" class="challenge-list"></div>
+    </aside>
+
+    <main class="main-pane">
+      <section class="record-header">
+        <div class="rh-row">
+          <div>
+            <h1 id="recTitle" class="rh-title">加载中…</h1>
+            <p id="recDesc" class="rh-desc"></p>
+          </div>
+          <div id="recBadges" class="rh-badges"></div>
+        </div>
+      </section>
+
+      <nav class="tabs-bar">
+        <div id="tabsList" class="tabs-list">
+          <button class="tab-btn active" data-tab="diagram" type="button">1. 决策树 &amp; 拓扑流 (纯原语 ↔ Motif 切换)</button>
+          <button class="tab-btn" data-tab="pareto" type="button">2. 无损算子统计 &amp; 有损裁剪帕累托台</button>
+          <button class="tab-btn" data-tab="motifs" type="button">3. 32 白盒 Motif 标准库 (CPU 0.0 验证)</button>
+          <button class="tab-btn" data-tab="code" type="button">4. 规范 CFG JSON &amp; 规范化 Python 源码</button>
+          <button class="tab-btn" data-tab="github" type="button">5. GitHub 上线实况 &amp; MetaCircle Token 门禁</button>
+        </div>
+        <div id="tabStatus" class="tab-status"></div>
+      </nav>
+
+      <section id="tabContent" class="tab-body"></section>
+    </main>
+  </div>
+</div>
+
+<div id="toastBox" class="toast" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+
+  let DATA = null;
+
+  const CLOSED_L2 = new Set(["res", "branch", "for_layers", "loop", "cond", "bind"]);
+  const ALG_REDUCTION_MAP = {
+    flatten: ["reshape"], squeeze: ["reshape"], unsqueeze: ["reshape"],
+    stack_tensors: ["reshape", "concat"], chunk: ["slice"], split: ["slice"], unbind: ["slice"],
+    square: ["mul"], rsqrt: ["sqrt", "div"], expm1: ["exp", "sub"], log1p: ["add", "log"],
+    relu6: ["clamp"], hardtanh: ["clamp"], leaky_relu: ["mul", "maximum"],
+    elu: ["exp", "sub", "where"], selu: ["exp", "sub", "where", "mul"], celu: ["exp", "sub", "where", "mul"],
+    softplus: ["exp", "add", "log"], hardswish: ["add", "clamp", "mul"], hardsigmoid: ["add", "clamp"],
+    mish: ["exp", "add", "log", "tanh", "mul"], silu: ["sigmoid", "mul"], glu: ["slice", "sigmoid", "mul"],
+    swiglu: ["linear", "sigmoid", "mul"], log_softmax: ["softmax", "log"],
+    l2_normalize: ["mul", "reduce_sum", "sqrt", "div"], cosine_similarity: ["mul", "reduce_sum", "sqrt", "div"],
+    reduce_var: ["reduce_mean", "sub", "mul"], reduce_std: ["reduce_mean", "sub", "mul", "sqrt"],
+    diff: ["slice", "sub"], outer: ["reshape", "mul"],
+    layernorm: ["reduce_mean", "sub", "mul", "sqrt", "div", "param", "add"],
+    rmsnorm: ["mul", "reduce_mean", "sqrt", "div", "param"],
+    groupnorm: ["reshape", "reduce_mean", "sub", "mul", "sqrt", "div", "param", "add"],
+    instancenorm2d: ["reduce_mean", "sub", "mul", "sqrt", "div"],
+    instancenorm1d: ["reduce_mean", "sub", "mul", "sqrt", "div"],
+    transformer_encoder_layer: ["attn", "layernorm", "linear", "relu", "dropout"],
+    transformer_encoder: ["attn", "layernorm", "linear", "relu", "dropout"],
+    transformer_decoder_layer: ["attn", "layernorm", "linear", "relu", "dropout"],
+    loss_mse: ["sub", "mul", "reduce_mean"], loss_l1: ["sub", "abs", "reduce_mean"],
+    loss_huber: ["sub", "abs", "where", "reduce_mean"], loss_bce: ["log", "mul", "add", "reduce_mean"],
+    loss_bce_logits: ["sigmoid", "log", "mul", "add", "reduce_mean"],
+    loss_cross_entropy: ["softmax", "log", "gather", "reduce_mean"],
+    loss_nll: ["gather", "reduce_mean"], loss_kl_div: ["log", "sub", "mul", "reduce_mean"],
+    triu: ["tril", "transpose"], const_full: ["ones", "mul"], zeros: ["ones", "mul"],
+    logaddexp: ["exp", "add", "log"], asinh: ["mul", "add", "sqrt", "log"]
+  };
+
+  const state = {
+    domainFilter: "all",
+    motifFilter: "",
+    searchQuery: "",
+    onlyReordered: false,
+    onlyMotifHit: false,
+    useMotifView: true,
+    expandedMotifNodes: new Set(),
+    pageLimit: 120,
+    activeId: "",
+    activeTab: "diagram",
+    showL4: true,
+    zoom: 1.0,
+    collapsedIds: new Set(),
+    selectedNodeId: "root",
+    paretoMode: "algebraic_core",
+    paretoBudgetK: 55
+  };
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toastBox");
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => { el.hidden = true; }, 1900);
+  }
+
+  function copyText(txt, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => showToast("已复制 " + label)).catch(() => fallbackCopy(txt, label));
+    } else fallbackCopy(txt, label);
+  }
+
+  function fallbackCopy(txt, label) {
+    const ta = document.createElement("textarea");
+    ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+    showToast("已复制 " + label);
+  }
+
+  function reduceToCore(ops) {
+    const out = new Set();
+    function exp(o) {
+      if (ALG_REDUCTION_MAP[o]) ALG_REDUCTION_MAP[o].forEach(exp);
+      else out.add(o);
+    }
+    ops.forEach(exp);
+    return Array.from(out);
+  }
+
+  function expandOneMotifPayload(op, args) {
+    if (op === "motif:resnet_basic_block" && args && args.steps) {
+      const rNode = { res: args.is_list === false && args.steps.length === 1 ? args.steps[0] : args.steps };
+      return args.post_relu ? [rNode, args.post_op || { relu: {} }] : rNode;
+    }
+    if (["motif:prenorm_gelu_res", "motif:prenorm_silu_res", "motif:prenorm_attn_res", "motif:gn_silu_conv_res", "motif:exp_decay_res"].includes(op) && args && args.steps) {
+      return { res: args.is_list === false && args.steps.length === 1 ? args.steps[0] : args.steps };
+    }
+    if (args && args.branch) return { branch: args.branch };
+    if (op === "motif:moda_kv_attn") return { attn: args };
+    if (args && args.steps) return args.steps;
+    return { identity: {} };
+  }
+
+  function synthesizeCanonicalPython(rec) {
+    if (rec.py) return rec.py;
+    const lines = [
+      `'''Canonicalized Python Baseline synthesized from unified_closed_cfg/2.2.`,
+      `ID: ${rec.id} | Name: ${rec.name} | Domain: ${rec.dom} | Family: ${rec.fam}`,
+      `Original Path: ${rec.path}`,
+      `First-Use Reordered: ${Boolean(rec.reord)} | Dead Attrs Pruned: ${rec.dead.length} | Multi-Use @id: ${rec.multi.length}`,
+      `Auto-Folded White-Box Motifs: ${JSON.stringify(rec.motifs || {})}`,
+      `'''`,
+      `from __future__ import annotations`,
+      `import torch`,
+      `import torch.nn as nn`,
+      `import torch.nn.functional as F`,
+      ``
+    ];
+    if (rec.arch === "declarative_struct_baseline") {
+      const kv = {};
+      (rec.prog || []).forEach(it => {
+        if (it && it.bind) kv[it.bind.id] = (it.bind.value && it.bind.value.struct_slot && it.bind.value.struct_slot.val);
+      });
+      lines.push(`CANONICAL_STRUCT_SPEC = ${JSON.stringify(kv, null, 2)}`, ``, `def build() -> dict:`, `    return dict(CANONICAL_STRUCT_SPEC)`, ``, `build_candidate = build`);
+      return lines.join(String.fromCharCode(10));
+    }
+    lines.push(`class ${rec.name.replace(/[^a-zA-Z0-9_]/g, "_") || "CanonicalBaseline"}(nn.Module):`);
+    lines.push(`    def __init__(self):`);
+    lines.push(`        super().__init__()`);
+    let idx = 0;
+    const fwd = [];
+    function walkEmit(node, indent) {
+      if (Array.isArray(node)) { node.forEach(n => walkEmit(n, indent)); return; }
+      if (!node || typeof node !== "object") return;
+      const op = Object.keys(node)[0];
+      const args = node[op] || {};
+      if (op === "for_layers") {
+        const lid = ++idx;
+        lines.push(`        self.stage_${lid} = nn.ModuleList([nn.Sequential() for _ in range(${JSON.stringify(args.count || 1)})])`);
+        fwd.push(`${indent}for block in self.stage_${lid}:`);
+        walkEmit(args.body || [], indent + "    ");
+      } else if (op === "loop") {
+        fwd.push(`${indent}for _ in range(${JSON.stringify(args.count || 1)}):`);
+        walkEmit(args.body || [], indent + "    ");
+      } else if (op === "res") {
+        const rid = ++idx;
+        fwd.push(`${indent}res_in_${rid} = x`);
+        walkEmit(args, indent);
+        fwd.push(`${indent}x = res_in_${rid} + x`);
+      } else if (op === "branch") {
+        fwd.push(`${indent}# L2 branch(mode=${JSON.stringify(args.mode)})`);
+        (args.branches || []).forEach((b, bi) => {
+          fwd.push(`${indent}# branch_${bi}:`);
+          walkEmit(b, indent);
+        });
+      } else if (op === "cond") {
+        fwd.push(`${indent}if True:  # L2 cond(${JSON.stringify(args.pred)})`);
+        walkEmit(args.then || [], indent + "    ");
+        fwd.push(`${indent}else:`);
+        walkEmit(args.else || [], indent + "    ");
+      } else if (op === "bind") {
+        fwd.push(`${indent}# L2 bind id=${JSON.stringify(args.id)}`);
+        walkEmit(args.value, indent);
+      } else {
+        const oid = ++idx;
+        if (["linear", "conv2d", "conv1d", "token_embed", "layernorm", "rmsnorm", "batchnorm2d", "groupnorm", "attn", "lstm", "gru"].includes(op) && !args.reuse) {
+          const attr = args.id ? args.id : `${op}_${oid}`;
+          lines.push(`        self.${attr} = ${op}  # ${JSON.stringify(args)}`);
+          fwd.push(`${indent}x = self.${attr}(x)`);
+        } else if (args.reuse) {
+          fwd.push(`${indent}x = self.${args.reuse}(x)  # reuse @${args.reuse}`);
+        } else {
+          fwd.push(`${indent}x = ${op}(x)  # ${JSON.stringify(args)}`);
+        }
+      }
+    }
+    walkEmit(rec.prog || [], "        ");
+    if (lines.length === 14) lines.push(`        pass`);
+    lines.push(``, `    def forward(self, x: torch.Tensor) -> torch.Tensor:`, ...(fwd.length ? fwd : [`        return x`]), `        return x`);
+    lines.push(``, `# 注: 完整逐字符 AST First-Use 重排源码位于仓库 dataset/canonical_python/${rec.id}.py`);
+    return lines.join(String.fromCharCode(10));
+  }
+
+  function compileRecordToAstAndCircuit(rec) {
+    const treeNodes = [];
+    const flowBlocks = [];
+    const flowFrames = [];
+    const flowEdges = [];
+    const counts = { l2: 0, l3: 0, l4: 0, motifs: 0, leafL2: 0 };
+    let seq = 0;
+    const nextId = (p) => p + "_" + (++seq);
+
+    const activeProg = (state.useMotifView && rec.fprog) ? rec.fprog : rec.prog;
+    const rootId = "root";
+    const fullDoc = {
+      schema: "unified_closed_cfg/2.2",
+      view_mode: (state.useMotifView && rec.fprog) ? "motif_folded" : "pure_primitives",
+      id: rec.id,
+      name: rec.name,
+      domain: rec.dom,
+      family: rec.fam,
+      archetype: rec.arch,
+      motifs_folded: (state.useMotifView && rec.motifs) ? rec.motifs : {},
+      program: activeProg
+    };
+    treeNodes.push({
+      id: rootId,
+      parentId: null,
+      level: 1,
+      badge: "L1 · 入口",
+      title: rec.name,
+      sub: rec.dom + " · " + rec.fam,
+      jsonSnippet: JSON.stringify({ schema: fullDoc.schema, view_mode: fullDoc.view_mode, id: rec.id, name: rec.name, motifs_folded: fullDoc.motifs_folded }, null, 2),
+      pyHint: "class " + rec.name
+    });
+
+    const inBlk = nextId("blk_in");
+    flowBlocks.push({ id: inBlk, treeId: rootId, kind: "io", title: "INPUT (" + rec.dom + ")", sub: rec.shortPath });
+    let prevBlks = [inBlk];
+    const bankBlk = {};
+    const weightBlk = {};
+
+    function addL4(parentId, k, v) {
+      counts.l4++;
+      if (!state.showL4) return;
+      treeNodes.push({
+        id: nextId("t_l4"),
+        parentId,
+        level: 4,
+        badge: "L4 · 值",
+        title: k + " = " + JSON.stringify(v),
+        sub: typeof v === "number" ? "<NUM 16D>" : "symbol",
+        jsonSnippet: JSON.stringify({ [k]: v }),
+        pyHint: String(k)
+      });
+    }
+
+    function emitBlk(treeId, kind, title, sub, padTop) {
+      const bid = nextId("blk");
+      flowBlocks.push({ id: bid, treeId, kind, title, sub, padTop: Boolean(padTop) });
+      for (const p of prevBlks) flowEdges.push({ from: p, to: bid, kind: "normal" });
+      prevBlks = [bid];
+      return bid;
+    }
+
+    function walk(node, parentId, lane, firstInFrame, pathKey) {
+      if (Array.isArray(node)) {
+        const out = [];
+        node.forEach((c, idx) => out.push(...walk(c, parentId, lane, firstInFrame && idx === 0, pathKey + "." + idx)));
+        return out;
+      }
+      if (!node || typeof node !== "object") return [];
+      const keys = Object.keys(node);
+      if (keys.length !== 1) return [];
+      const op = keys[0];
+      const args = node[op];
+      const snip = JSON.stringify(node, null, 2);
+
+      // White-Box Motif Node (`motif:*`)!
+      if (op.startsWith("motif:")) {
+        counts.motifs++;
+        const mKey = rec.id + ":" + pathKey + ":" + op;
+        const isExpandedInline = state.expandedMotifNodes.has(mKey);
+        const tid = nextId("t_motif");
+        const stepCount = (args && Array.isArray(args.steps)) ? args.steps.length : 3;
+        const expandedAst = expandOneMotifPayload(op, args);
+        treeNodes.push({
+          id: tid,
+          parentId,
+          level: 5, // Level 5 palette = Purple White-Box Motif Card!
+          motifKey: mKey,
+          isExpandedMotif: isExpandedInline,
+          badge: isExpandedInline ? "Motif · 已展开白盒" : "Motif · 白盒宏",
+          title: op.replace("motif:", "✦ "),
+          sub: isExpandedInline ? "点击底部可重新折叠为单节点" : ("折叠 " + stepCount + " 步子图 · 点击可展开白盒"),
+          jsonSnippet: JSON.stringify({ motif_node: node, whitebox_expansion: expandedAst }, null, 2),
+          pyHint: op
+        });
+        if (isExpandedInline) {
+          return walk(expandedAst, tid, lane, firstInFrame, pathKey + ".exp");
+        }
+        const fb = emitBlk(tid, "motif", (lane ? "[" + lane + "] " : "") + op, "白盒宏折叠 (" + stepCount + " 步原语)", firstInFrame);
+        return [fb];
+      }
+
+      if (CLOSED_L2.has(op)) {
+        counts.l2++;
+        const tid = nextId("t_l2");
+        if (op === "for_layers" || op === "loop") {
+          const cnt = (args && args.count) || 1;
+          treeNodes.push({
+            id: tid, parentId, level: 2,
+            badge: op === "loop" ? "L2 · 共享循环" : "L2 · 层堆叠",
+            title: op + " × " + cnt,
+            sub: op === "loop" ? "共享权重循环" : "独立权重 ModuleList",
+            jsonSnippet: snip, pyHint: "for "
+          });
+          addL4(tid, "count", cnt);
+          const bodyIds = walk((args && args.body) || [], tid, lane, true, pathKey + ".b");
+          if (bodyIds.length) {
+            flowFrames.push({ id: nextId("frm"), treeId: tid, blockIds: bodyIds, label: op + " × " + cnt });
+          }
+          return bodyIds;
+        }
+        if (op === "res") {
+          treeNodes.push({ id: tid, parentId, level: 2, badge: "L2 · 残差", title: "res (x + f(x))", sub: "单步残差汇合", jsonSnippet: snip, pyHint: "+" });
+          const anchor = prevBlks.slice();
+          const inner = walk(args, tid, lane, firstInFrame, pathKey + ".r");
+          if (inner.length && anchor.length) flowEdges.push({ from: anchor[0], to: inner[inner.length - 1], kind: "skip", label: "+res" });
+          return inner;
+        }
+        if (op === "branch") {
+          const mode = (args && args.mode) || "add";
+          const brs = (args && args.branches) || [];
+          treeNodes.push({ id: tid, parentId, level: 2, badge: "L2 · 分叉", title: "branch (" + brs.length + "路->" + mode + ")", sub: "mode=" + mode, jsonSnippet: snip, pyHint: mode });
+          addL4(tid, "mode", mode);
+          const fork = prevBlks.slice();
+          const ends = [], allB = [];
+          brs.forEach((b, bi) => {
+            prevBlks = fork.slice();
+            const sIds = walk(b, tid, "b" + bi, firstInFrame && bi === 0, pathKey + ".br" + bi);
+            allB.push(...sIds);
+            if (sIds.length) ends.push(sIds[sIds.length - 1]);
+          });
+          const mBlk = nextId("blk_m");
+          flowBlocks.push({ id: mBlk, treeId: tid, kind: "l2", title: "branch.merge (" + mode + ")", sub: brs.length + " 路汇合" });
+          for (const e of ends) flowEdges.push({ from: e, to: mBlk, kind: "normal" });
+          prevBlks = [mBlk];
+          return [...allB, mBlk];
+        }
+        if (op === "cond") {
+          treeNodes.push({ id: tid, parentId, level: 2, badge: "L2 · 条件路由", title: "cond (pred ? then : else)", sub: "动态条件分支", jsonSnippet: snip, pyHint: "if " });
+          const pIds = walk(args.pred, tid, "pred", firstInFrame, pathKey + ".p");
+          const tIds = walk(args.then, tid, "then", false, pathKey + ".t");
+          const eIds = walk(args.else, tid, "else", false, pathKey + ".e");
+          return [...pIds, ...tIds, ...eIds];
+        }
+        if (op === "bind") {
+          const bidName = (args && args.id) || "var";
+          treeNodes.push({ id: tid, parentId, level: 2, badge: "L2 · 局部绑定", title: "bind", sub: "id=\"" + bidName + "\"", jsonSnippet: snip, pyHint: bidName });
+          addL4(tid, "id", bidName);
+          const saved = prevBlks.slice();
+          const vIds = walk(args && args.value, tid, "@" + bidName, firstInFrame, pathKey + ".v");
+          prevBlks = vIds.length ? vIds : saved;
+          return vIds;
+        }
+      }
+
+      counts.l3++;
+      const tid = nextId("t_l3");
+      const argObj = (args && typeof args === "object" && !Array.isArray(args)) ? args : {};
+      const entries = Object.entries(argObj);
+      const subStr = entries.length ? entries.slice(0, 3).map(([k, v]) => k + "=" + JSON.stringify(v)).join(" ") : "标准无参原语";
+      treeNodes.push({
+        id: tid, parentId, level: 3,
+        badge: argObj.id ? "L3 · 算子(@id)" : (argObj.reuse ? "L3 · 多调复用" : "L3 · 算子"),
+        title: op, sub: subStr, jsonSnippet: snip, pyHint: op
+      });
+      entries.slice(0, 4).forEach(([k, v]) => addL4(tid, k, v));
+
+      let kind = "op";
+      if (op.startsWith("buffer_")) kind = "bank";
+      else if (argObj.id || argObj.reuse || argObj.share_weights) kind = "reuse";
+      const fb = emitBlk(tid, kind, (lane ? "[" + lane + "] " : "") + op, subStr, firstInFrame);
+      if (op === "buffer_init" && lane.startsWith("@")) bankBlk[lane.slice(1)] = fb;
+      if (argObj.id) weightBlk[argObj.id] = fb;
+      if (argObj.reuse && weightBlk[argObj.reuse]) flowEdges.push({ from: weightBlk[argObj.reuse], to: fb, kind: "reuse", label: "@" + argObj.reuse });
+      if (argObj.share_weights && weightBlk[argObj.share_weights]) flowEdges.push({ from: weightBlk[argObj.share_weights], to: fb, kind: "reuse", label: "@" + argObj.share_weights });
+      return [fb];
+    }
+
+    walk(activeProg || [], rootId, "", false, "p");
+
+    const outBlk = nextId("blk_out");
+    flowBlocks.push({ id: outBlk, treeId: rootId, kind: "io", title: "OUTPUT / LOSS PORT", sub: rec.arch });
+    for (const p of prevBlks) flowEdges.push({ from: p, to: outBlk, kind: "normal" });
+
+    // Verify leafL2 == 0 (a Motif child inside L2 expands to >=1 L3 ops so it satisfies non-terminal instantiation!)
+    const hasNonL4Child = new Set();
+    treeNodes.forEach(n => { if (n.parentId && n.level !== 4) hasNonL4Child.add(n.parentId); });
+    treeNodes.forEach(n => { if (n.level === 2 && !hasNonL4Child.has(n.id)) counts.leafL2++; });
+
+    return { treeNodes, flowBlocks, flowFrames, flowEdges, counts, fullDoc };
+  }
+
+  function renderTreeSvg(allNodes) {
+    const byParent = new Map(), nodeMap = new Map();
+    for (const n of allNodes) {
+      nodeMap.set(n.id, n);
+      const pk = n.parentId || "__root__";
+      if (!byParent.has(pk)) byParent.set(pk, []);
+      byParent.get(pk).push(n);
+    }
+    const visible = [];
+    function collect(nid) {
+      const n = nodeMap.get(nid);
+      if (!n) return;
+      visible.push(n);
+      if (state.collapsedIds.has(nid)) return;
+      for (const k of (byParent.get(nid) || [])) collect(k.id);
+    }
+    if (allNodes.length) collect(allNodes[0].id);
+
+    const pos = new Map();
+    let leafRow = 0, maxDepth = 0;
+    const nodeW = 158, nodeH = 46, colStep = 178;
+    function layout(nid, depth) {
+      if (depth > maxDepth) maxDepth = depth;
+      const kids = state.collapsedIds.has(nid) ? [] : (byParent.get(nid) || []);
+      const x = 14 + depth * colStep;
+      if (!kids.length) {
+        const y = 16 + leafRow * 54;
+        leafRow++;
+        pos.set(nid, { x, y });
+        return y;
+      }
+      const cYs = kids.map(k => layout(k.id, depth + 1));
+      const midY = (cYs[0] + cYs[cYs.length - 1]) / 2;
+      const y = depth === 0 ? Math.min(170, midY) : midY;
+      pos.set(nid, { x, y });
+      return y;
+    }
+    if (visible.length) layout(visible[0].id, 0);
+
+    const totalH = Math.max(280, leafRow * 54 + 24);
+    const totalW = Math.max(540, 28 + (maxDepth + 1) * colStep);
+    const pal = {
+      1: { stroke: "#3730A3", bg: "#EEF2FF", tag: "#3730A3", cardBg: "#FFFFFF" },
+      2: { stroke: "#0F766E", bg: "#ECFDF5", tag: "#0F766E", cardBg: "#FFFFFF" },
+      3: { stroke: "#9A3412", bg: "#FFF7ED", tag: "#9A3412", cardBg: "#FFFFFF" },
+      4: { stroke: "#52524E", bg: "#F5F5F4", tag: "#52524E", cardBg: "#FFFFFF" },
+      5: { stroke: "#6D28D9", bg: "#EDE9FE", tag: "#6D28D9", cardBg: "#FAF7FF" }
+    };
+    const edgesHtml = visible.filter(n => n.parentId && pos.has(n.parentId) && pos.has(n.id)).map(n => {
+      const p = pos.get(n.parentId), c = pos.get(n.id);
+      const x1 = p.x + nodeW, y1 = p.y + nodeH / 2, x2 = c.x, y2 = c.y + nodeH / 2, mx = (x1 + x2) / 2;
+      return `<path d="M${x1} ${y1} C${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}" fill="none" stroke="${n.level === 5 ? "#8B5CF6" : "#B8B1A1"}" stroke-width="${n.level === 5 ? 1.6 : 1.35}"/>`;
+    }).join("");
+
+    const trunc = (s, n) => String(s).length <= n ? String(s) : String(s).slice(0, n - 1) + "…";
+    const nodesHtml = visible.map(n => {
+      const p = pos.get(n.id);
+      if (!p) return "";
+      const c = pal[n.level] || pal[4];
+      const isSel = state.selectedNodeId === n.id;
+      const kids = byParent.get(n.id) || [];
+      const isCol = state.collapsedIds.has(n.id);
+      const dark = isSel || n.level === 1;
+      const sw = n.level === 5 && !isSel ? 1.85 : (isSel ? 2.2 : 1.3);
+      return `<g class="tree-node-g" data-node-id="${esc(n.id)}" style="cursor:pointer">
+        <rect x="${p.x}" y="${p.y}" width="${nodeW}" height="${nodeH}" rx="7" fill="${dark ? "#18181B" : c.cardBg}" stroke="${isSel ? "#18181B" : c.stroke}" stroke-width="${sw}"/>
+        <rect x="${p.x + 6}" y="${p.y + 5}" width="92" height="14" rx="3" fill="${dark ? (n.level === 5 ? "#6D28D9" : "#3730A3") : c.bg}"/>
+        <text x="${p.x + 9}" y="${p.y + 15}" font-family="ui-monospace, monospace" font-size="8.5" font-weight="700" fill="${dark ? "#FFFFFF" : c.tag}">${esc(n.badge)}</text>
+        ${n.motifKey ? `<g data-toggle-motif="${esc(n.motifKey)}"><rect x="${p.x + nodeW - 42}" y="${p.y + 4}" width="36" height="15" rx="3" fill="#DDD6FE"/><text x="${p.x + nodeW - 24}" y="${p.y + 14.5}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.2" font-weight="700" fill="#5B21B6">${n.isExpandedMotif ? "折叠" : "展开"}</text></g>` : (kids.length && n.id !== "root" ? `<g data-toggle-collapse="${esc(n.id)}"><rect x="${p.x + nodeW - 34}" y="${p.y + 4}" width="28" height="15" rx="3" fill="${isCol ? "#FEF3C7" : "rgba(0,0,0,0.05)"}"/><text x="${p.x + nodeW - 20}" y="${p.y + 14.5}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.4" font-weight="700" fill="${isCol ? "#92400E" : (dark ? "#D6D3C9" : "#52524E")}">${isCol ? "+" + kids.length : "▾" + kids.length}</text></g>` : "")}
+        <text x="${p.x + 8}" y="${p.y + 30}" font-family="ui-monospace, monospace" font-size="10.1" font-weight="600" fill="${dark ? "#FAF8F2" : (n.level === 5 ? "#4C1D95" : "#18181B")}">${esc(trunc(n.title, 21))}</text>
+        <text x="${p.x + 8}" y="${p.y + 41}" font-family="ui-monospace, monospace" font-size="8.5" fill="${dark ? "#D6D3C9" : "#52524E"}">${esc(trunc(n.sub, 23))}</text>
+      </g>`;
+    }).join("");
+
+    return `<svg style="width:${Math.round(100 * state.zoom)}%;height:auto;min-width:500px;display:block" viewBox="0 0 ${totalW} ${totalH}" xmlns="http://www.w3.org/2000/svg">${edgesHtml}${nodesHtml}</svg>`;
+  }
+
+  function renderCircuitSvg(flowBlocks, flowFrames, flowEdges) {
+    const boxW = 216, boxH = 42, padX = 56;
+    const pos = new Map();
+    let curY = 20;
+    flowBlocks.forEach(b => {
+      if (b.padTop) curY += 22;
+      pos.set(b.id, { x: padX, y: curY });
+      curY += boxH + 18;
+    });
+    const totalH = Math.max(280, curY + 14), totalW = 360;
+    const framesHtml = flowFrames.map(f => {
+      const pts = f.blockIds.map(id => pos.get(id)).filter(Boolean);
+      if (!pts.length) return "";
+      const minY = Math.min(...pts.map(p => p.y)) - 20;
+      const maxY = Math.max(...pts.map(p => p.y + boxH)) + 8;
+      return `<g class="tree-node-g" data-node-id="${esc(f.treeId)}" style="cursor:pointer">
+        <rect x="${padX - 15}" y="${minY}" width="${boxW + 30}" height="${maxY - minY}" rx="10" fill="rgba(243,239,228,0.52)" stroke="#78716C" stroke-width="1.2" stroke-dasharray="5 3"/>
+        <rect x="${padX - 8}" y="${minY - 8}" width="150" height="14" rx="3" fill="#FAF8F2"/>
+        <text x="${padX - 4}" y="${minY + 3}" font-family="ui-monospace, monospace" font-size="9" font-weight="700" fill="#0F766E">${esc(f.label)}</text>
+      </g>`;
+    }).join("");
+    const edgesHtml = flowEdges.map(e => {
+      const s = pos.get(e.from), t = pos.get(e.to);
+      if (!s || !t) return "";
+      if (e.kind === "skip" || e.kind === "reuse") {
+        const xr = padX + boxW, y1 = s.y + boxH / 2, y2 = t.y + boxH / 2;
+        const sp = e.kind === "reuse" ? 66 : Math.min(56, 24 + Math.abs(y2 - y1) * 0.1);
+        const col = e.kind === "reuse" ? "#3730A3" : "#9A3412";
+        return `<g><path d="M${xr} ${y1} C${xr + sp} ${y1}, ${xr + sp} ${y2}, ${xr} ${y2}" fill="none" stroke="${col}" stroke-width="1.35" stroke-dasharray="4 3"/><text x="${xr + sp - 28}" y="${(y1 + y2) / 2}" font-family="ui-monospace, monospace" font-size="8.4" font-weight="700" fill="${col}">${esc(e.label)}</text></g>`;
+      }
+      const cx = padX + boxW / 2, y1 = s.y + boxH, y2 = t.y;
+      if (y2 <= y1) return "";
+      return `<g><line x1="${cx}" y1="${y1}" x2="${cx}" y2="${y2 - 4}" stroke="#18181B" stroke-width="1.25"/><polygon points="${cx},${y2} ${cx - 3.5},${y2 - 5.5} ${cx + 3.5},${y2 - 5.5}" fill="#18181B"/></g>`;
+    }).join("");
+    const trunc = (s, n) => String(s).length <= n ? String(s) : String(s).slice(0, n - 1) + "…";
+    const blocksHtml = flowBlocks.map(b => {
+      const p = pos.get(b.id);
+      const isSel = state.selectedNodeId === b.treeId && b.kind !== "io";
+      const dark = isSel || b.kind === "io";
+      let fill = dark ? "#18181B" : "#FFFFFF", stroke = "#18181B";
+      if (!dark && (b.kind === "bank" || b.kind === "motif")) { fill = "#F5F3FF"; stroke = "#6D28D9"; }
+      else if (!dark && b.kind === "reuse") { fill = "#EEF2FF"; stroke = "#3730A3"; }
+      else if (!dark && b.kind === "l2") { fill = "#ECFDF5"; stroke = "#0F766E"; }
+      return `<g class="tree-node-g" data-node-id="${esc(b.treeId)}" style="cursor:pointer">
+        <rect x="${p.x}" y="${p.y}" width="${boxW}" height="${boxH}" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="${b.kind === "motif" && !isSel ? 1.8 : (isSel ? 2.2 : 1.25)}"/>
+        <text x="${p.x + 10}" y="${p.y + 17}" font-family="ui-monospace, monospace" font-size="10.2" font-weight="600" fill="${dark ? "#FAF8F2" : (b.kind === "motif" ? "#4C1D95" : "#18181B")}">${esc(trunc(b.title, 28))}</text>
+        <text x="${p.x + 10}" y="${p.y + 32}" font-family="ui-monospace, monospace" font-size="8.6" fill="${dark ? "#D6D3C9" : "#52524E"}">${esc(trunc(b.sub, 30))}</text>
+      </g>`;
+    }).join("");
+    return `<svg style="width:${Math.round(95 * state.zoom)}%;max-width:${Math.round(365 * state.zoom)}px;height:auto;display:block;margin:0 auto" viewBox="0 0 ${totalW} ${totalH}" xmlns="http://www.w3.org/2000/svg">${framesHtml}${edgesHtml}${blocksHtml}</svg>`;
+  }
+
+  function getFilteredRecords() {
+    const q = state.searchQuery.trim().toLowerCase();
+    return DATA.records.filter(r => {
+      if (state.domainFilter !== "all" && r.dom !== state.domainFilter) return false;
+      if (state.motifFilter && !(r.motifs && r.motifs[state.motifFilter])) return false;
+      if (state.onlyMotifHit && (!r.motifs || !Object.keys(r.motifs).length)) return false;
+      if (state.onlyReordered && !r.reord && !r.dead.length && !r.multi.length) return false;
+      if (q) {
+        const mKeys = r.motifs ? Object.keys(r.motifs).join(" ") : "";
+        const hay = (r.id + " " + r.name + " " + r.path + " " + r.fam + " " + r.l3.join(" ") + " " + mKeys).toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function getActiveRecord() {
+    return DATA.records.find(r => r.id === state.activeId) || DATA.records[0];
+  }
+
+  function renderSidebar() {
+    const dc = DATA.summary.domains;
+    const doms = [
+      { id: "all", label: "全部 (1197)" },
+      { id: "nlp_lm", label: "NLP/LM (" + (dc.nlp_lm || 0) + ")" },
+      { id: "tabular_general", label: "通用/表格 (" + (dc.tabular_general || 0) + ")" },
+      { id: "vision_2d", label: "视觉2D (" + (dc.vision_2d || 0) + ")" },
+      { id: "bio_seq", label: "生物序列 (" + (dc.bio_seq || 0) + ")" },
+      { id: "quant_finance", label: "量化 (" + (dc.quant_finance || 0) + ")" },
+      { id: "time_series", label: "时序 (" + (dc.time_series || 0) + ")" },
+      { id: "ai4science_pde", label: "AI4S/PDE (" + (dc.ai4science_pde || 0) + ")" },
+      { id: "materials_chem", label: "材料化学 (" + (dc.materials_chem || 0) + ")" },
+      { id: "generative_diffusion", label: "扩散生成 (" + (dc.generative_diffusion || 0) + ")" },
+      { id: "robotics_vla", label: "VLA (" + (dc.robotics_vla || 0) + ")" }
+    ];
+    document.getElementById("domainBar").innerHTML = doms.map(d =>
+      `<button type="button" class="dom-chip ${state.domainFilter === d.id ? "active" : ""}" data-dom="${d.id}">${esc(d.label)}</button>`
+    ).join("");
+
+    const mfBanner = document.getElementById("motifFilterBanner");
+    if (state.motifFilter) {
+      mfBanner.hidden = false;
+      mfBanner.innerHTML = `<span>筛选 Motif: <strong>${esc(state.motifFilter)}</strong></span><button type="button" class="btn btn-sm" data-action="clear-motif-filter">清除筛选</button>`;
+    } else {
+      mfBanner.hidden = true;
+    }
+
+    const filtered = getFilteredRecords();
+    const shown = filtered.slice(0, state.pageLimit);
+    document.getElementById("sidebarCountBar").innerHTML =
+      `<span>匹配: <strong>${filtered.length}</strong> / 1,197</span>` +
+      (filtered.length > shown.length ? `<button type="button" class="btn btn-sm" data-action="load-more">加载更多 (+200)</button>` : `<span>已显示全部</span>`);
+
+    document.getElementById("challengeList").innerHTML = shown.map(r => {
+      const mCnt = r.motifs ? Object.values(r.motifs).reduce((a, b) => a + b, 0) : 0;
+      const badgeTxt = mCnt ? ("✦ Motif×" + mCnt) : (r.reord ? "已重排" : "L3:" + r.l3.length);
+      return `
+      <button type="button" class="ch-card ${r.id === state.activeId ? "active" : ""}" data-recid="${r.id}">
+        <div class="ch-card-top">
+          <span class="ch-title">${esc(r.id)} · ${esc(r.name)}</span>
+          <span class="ch-ratio ${mCnt ? "motif-pill" : ""}">${esc(badgeTxt)}</span>
+        </div>
+        <div class="ch-meta">
+          <span>${esc(r.fam)}</span>
+          <span>${esc(r.shortPath.slice(-24))}</span>
+        </div>
+      </button>`;
+    }).join("");
+  }
+
+  function renderHeader(rec, compiled) {
+    document.getElementById("recTitle").textContent = `${rec.id} · ${rec.name} (${rec.fam})`;
+    document.getElementById("recDesc").textContent = `原始路径: ${rec.path}  |  SHA-256前缀: ${rec.sha}`;
+    const c = compiled.counts;
+    const mEntries = rec.motifs ? Object.entries(rec.motifs) : [];
+    const mSum = mEntries.reduce((a, [, v]) => a + v, 0);
+    document.getElementById("recBadges").innerHTML = `
+      <span class="tag tag-l1">${esc(rec.arch)}</span>
+      <span class="tag tag-l2">L2 非终结: ${c.l2} (L2叶=${c.leafL2})</span>
+      <span class="tag tag-l3">L3 算子节点: ${c.l3} (${rec.l3.length}种)</span>
+      ${mSum ? `<span class="tag tag-motif">✦ 自动命中 ${mSum} 处 Motif (AST ${rec.nb} → ${rec.na} 节点)</span>` : `<span class="tag">无多步可折叠 Motif</span>`}
+      ${rec.reord ? `<span class="tag tag-ok">__init__ 已按 First-Use 重排</span>` : ``}
+      ${rec.dead.length ? `<span class="tag tag-warn">已剔除死属性: ${esc(rec.dead.join(","))}</span>` : ``}
+      ${rec.multi.length ? `<span class="tag tag-motif">多调 @id: ${esc(rec.multi.join(","))}</span>` : ``}
+    `;
+  }
+
+  function renderTabBody(rec, compiled) {
+    const box = document.getElementById("tabContent");
+    const c = compiled.counts;
+    const hasM = Boolean(rec.fprog);
+    document.getElementById("tabStatus").textContent =
+      `1,197/1,197 双向无损 · 当前视图: ${state.useMotifView && hasM ? "Motif 自动折叠" : "纯闭集原语"} · AST ${compiled.treeNodes.length} 节点 (Motif:${c.motifs} · L2:${c.l2} · L3:${c.l3})`;
+
+    if (state.activeTab === "diagram") {
+      const sel = compiled.treeNodes.find(n => n.id === state.selectedNodeId) || compiled.treeNodes[0];
+      const pyText = synthesizeCanonicalPython(rec);
+      box.innerHTML = `
+        <div class="split-grid">
+          <div class="panel-card">
+            <div class="panel-head">
+              <span>Top-Down 生成决策树 (CFG JSON 实时驱动 · 严格一对象一层级)</span>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                <button type="button" class="btn btn-sm ${!state.useMotifView ? "active" : ""}" data-set-motif-view="0">纯闭集原语树 (0 Motif)</button>
+                <button type="button" class="btn btn-sm ${state.useMotifView ? "motif-active" : ""}" data-set-motif-view="1">✦ 自动应用 Motif 折叠树</button>
+              </div>
+            </div>
+            <div class="panel-legend">紫色卡片为自动识别的 <strong>Motif · 白盒宏</strong>（点击右上角「展开」可就地展开为 6-L2 + 核心 L3 白盒原语，100% 无损等价）</div>
+            <div class="svg-stage">${renderTreeSvg(compiled.treeNodes)}</div>
+          </div>
+          <div class="panel-card">
+            <div class="panel-head">
+              <span>规范化拓扑执行流图 (First-Use 顺序)</span>
+              <span class="tag tag-ok">紫框: 白盒 Motif / buffer · 红线: +res · 蓝线: @id复用</span>
+            </div>
+            <div class="panel-legend">点击任意节点同步定位底部 JSON 对象（含白盒展开式）与规范化 Python 代码</div>
+            <div class="svg-stage">${renderCircuitSvg(compiled.flowBlocks, compiled.flowFrames, compiled.flowEdges)}</div>
+          </div>
+        </div>
+        <div class="inspector-bar">
+          <div class="rh-row">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="tag ${sel.level === 5 ? "tag-motif" : (sel.level === 2 ? "tag-l2" : (sel.level === 3 ? "tag-l3" : "tag-l1"))}">${esc(sel.badge)}</span>
+              <strong style="font-family:var(--mono)">${esc(sel.title)}</strong>
+              <span style="color:var(--ink-2);font-size:12px">${esc(sel.sub)}</span>
+              ${sel.motifKey ? `<button type="button" class="btn btn-sm motif-active" data-toggle-motif="${esc(sel.motifKey)}">${sel.isExpandedMotif ? "折叠回单颗 Motif 宏" : "就地展开该 Motif 白盒原语"}</button>` : ``}
+            </div>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="btn btn-sm" data-copy="cfg-json">复制当前 CFG JSON</button>
+              <button type="button" class="btn btn-sm" data-copy="canon-py">复制规范化 Python</button>
+            </div>
+          </div>
+          <div class="code-grid-2">
+            <pre class="code-pre" style="max-height:136px">${esc(sel.jsonSnippet || "")}</pre>
+            <pre class="code-pre" style="max-height:136px">${esc(pyText.split(String.fromCharCode(10)).slice(0, 14).join(String.fromCharCode(10)))}</pre>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (state.activeTab === "pareto") {
+      const isCore = state.paretoMode === "algebraic_core";
+      const elimOrder = isCore ? DATA.algElimOrder : DATA.modElimOrder;
+      const maxOps = elimOrder.length;
+      const k = Math.min(maxOps, Math.max(5, state.paretoBudgetK));
+      const cutCount = maxOps - k;
+      const droppedOps = new Set(elimOrder.slice(0, cutCount));
+      const keptOps = elimOrder.slice(cutCount).reverse();
+
+      const nnRecs = DATA.records.filter(r => r.arch === "pytorch_nn_module");
+      const coveredRecs = [];
+      const lostRecs = [];
+      nnRecs.forEach(r => {
+        const ops = isCore ? reduceToCore(r.l3) : r.l3;
+        const missing = ops.filter(o => droppedOps.has(o));
+        if (missing.length === 0) coveredRecs.push(r);
+        else lostRecs.push({ rec: r, missing });
+      });
+      const pct = ((100 * coveredRecs.length) / nnRecs.length).toFixed(2);
+      const milestones = isCore ? DATA.summary.pareto_milestones_nn_668_algebraic_core : DATA.summary.pareto_milestones_nn_668_module_l3;
+
+      box.innerHTML = `
+        <div class="metrics-strip">
+          <div class="metric-box">
+            <div class="metric-label">L2 闭集结构原语 (固定非终结)</div>
+            <div class="metric-val">6 个</div>
+            <div class="metric-sub">for_layers, loop, res, branch, cond, bind</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">100% 无损覆盖 668 个 nn.Module</div>
+            <div class="metric-val">85 核心 / 109 模块 L3</div>
+            <div class="metric-sub">含全部 908 PyTorch 脚本为 128 L3</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">95% 覆盖甜点 (有损/近似裁剪长尾)</div>
+            <div class="metric-val">55 核心 / 77 模块 L3</div>
+            <div class="metric-sub">砍掉 30+ 个仅出现 1-3 次的冷门算子</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">90% 覆盖极简核 (604/668 模型)</div>
+            <div class="metric-val">46 核心 / 62 模块 L3</div>
+            <div class="metric-sub">加上 6 个 L2 总词表仅 52 个原语</div>
+          </div>
+        </div>
+
+        <div class="panel-card" style="margin-bottom:12px">
+          <div class="panel-head">
+            <span>交互式有损算子裁剪模拟器 (拖动滑块实时查看保留/砍掉的算子与受影响 Baseline)</span>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="btn btn-sm ${isCore ? "active" : ""}" data-pmode="algebraic_core">代数归约核心 L3 (满分 85)</button>
+              <button type="button" class="btn btn-sm ${!isCore ? "active" : ""}" data-pmode="module_l3">模块级直写 L3 (满分 109)</button>
+            </div>
+          </div>
+          <div style="padding:12px;display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+              <strong style="font-family:var(--mono)">设定保留 L3 算子预算 K = ${k} / ${maxOps} (+ 6 L2 = ${k + 6} 总原语):</strong>
+              <input id="paretoSlider" type="range" min="10" max="${maxOps}" value="${k}" style="flex:1;min-width:200px">
+              <span class="tag tag-ok" style="font-size:12.5px">完整无损覆盖: ${coveredRecs.length} / ${nnRecs.length} (${pct}%)</span>
+              <span class="tag tag-warn" style="font-size:12.5px">需有损替代/剔除: ${lostRecs.length} 个模型</span>
+            </div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap">
+              ${milestones.map(m => `<button type="button" class="btn btn-sm ${m.l3_ops_needed === k ? "active" : ""}" data-setk="${m.l3_ops_needed}">${m.target_pct}% 档 (L3=${m.l3_ops_needed})</button>`).join("")}
+            </div>
+            <div class="code-grid-2">
+              <div style="padding:10px;border:1px solid var(--border);border-radius:6px;background:var(--bg-paper)">
+                <div style="font-weight:700;margin-bottom:6px;color:var(--ok)">✓ 当前保留的 ${keptOps.length} 个闭集 L3 算子:</div>
+                <div style="display:flex;flex-wrap:wrap;gap:4px">${keptOps.map(o => `<span class="tag tag-l2">${esc(o)}</span>`).join("")}</div>
+              </div>
+              <div style="padding:10px;border:1px solid var(--border);border-radius:6px;background:#FFFBFB">
+                <div style="font-weight:700;margin-bottom:6px;color:var(--err)">✂ 当前被裁剪的 ${droppedOps.size} 个长尾算子 (有损边界):</div>
+                <div style="display:flex;flex-wrap:wrap;gap:4px">${Array.from(droppedOps).map(o => `<span class="tag tag-err">${esc(o)}</span>`).join("") || `<span class="tag tag-ok">0 裁剪 (100% 全无损)</span>`}</div>
+                ${lostRecs.length ? `<div style="margin-top:8px;font-size:11px;color:var(--ink-2);max-height:110px;overflow:auto;font-family:var(--mono)"><strong>受影响的代表 Baseline (${lostRecs.length} 个):</strong><br>${lostRecs.slice(0, 18).map(x => `• <a href="#" data-jump="${esc(x.rec.id)}" style="color:var(--l1)">${esc(x.rec.id)}</a> ${esc(x.rec.shortPath)} — 缺 [${esc(x.missing.join(", "))}]`).join("<br>")}</div>` : ``}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-head">
+            <span>全量无损 vs 有损里程碑对照表 (668 PyTorch nn.Module &amp; 全库 1,197 文件)</span>
+            <span class="tag tag-l1">24 个语法糖算子可 100% 无损代数归约到 85 核心算子</span>
+          </div>
+          <div style="padding:12px;overflow-x:auto">
+            <table class="audit-tbl">
+              <thead>
+                <tr>
+                  <th>目标覆盖率档位</th>
+                  <th>代数核心 L3 算子数 (668 nn.Module)</th>
+                  <th>模块级直写 L3 算子数 (668 nn.Module)</th>
+                  <th>全库 1,197 (含 242 配置 + 47 SciPy/Sklearn)</th>
+                  <th>该档位裁掉的典型长尾算子</th>
+                </tr>
+              </thead>
+              <tbody style="font-family:var(--mono)">
+                <tr><td><strong>100% (零损失全兼容)</strong></td><td><strong>85 L3 (+6 L2 = 91)</strong> · 668/668</td><td><strong>109 L3 (+6 L2 = 115)</strong> · 668/668</td><td><strong>195 L3 (+6 L2 = 201)</strong> · 1197/1197</td><td>无裁剪</td></tr>
+                <tr><td><strong>99% 准无损档</strong></td><td>78 L3 (+6 L2 = 84) · 662/668</td><td>102 L3 · 662/668</td><td>180 L3 · 1185/1197</td><td>avgpool3d(1), autograd_grad(1), hann_window(1), bincount(1), unfold2d(1), cdist(1)</td></tr>
+                <tr><td><strong>95% 工业推荐甜点</strong></td><td><strong>55 L3 (+6 L2 = 61)</strong> · 636/668</td><td><strong>77 L3</strong> · 635/668</td><td>111 L3 · 1138/1197</td><td>conv3d(2), rfft2/irfft2(2), linalg_cholesky/solve(5), lstm(2), pixel_shuffle(3)</td></tr>
+                <tr><td><strong>90% 紧凑搜索核</strong></td><td><strong>46 L3 (+6 L2 = 52)</strong> · 604/668</td><td>62 L3 · 603/668</td><td>84 L3 · 1078/1197</td><td>rfft/irfft(7), scatter_add(9), einsum(13), cumsum/cumprod(8)</td></tr>
+                <tr><td><strong>80% 主干基础核</strong></td><td>35 L3 (+6 L2 = 41) · 540/668</td><td>44 L3 · 539/668</td><td>54 L3 · 959/1197</td><td>interpolate(17), sin/cos(14), pad(27), batchnorm2d(28)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (state.activeTab === "motifs") {
+      const mr = DATA.motifReport;
+      box.innerHTML = `
+        <div class="metrics-strip">
+          <div class="metric-box">
+            <div class="metric-label">白盒 Motif 标准库总数</div>
+            <div class="metric-val">32 个</div>
+            <div class="metric-sub">覆盖全部 10 大领域 · 零黑盒宏</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">全库双向无损 Round-Trip</div>
+            <div class="metric-val" style="color:var(--ok)">1,197 / 1,197</div>
+            <div class="metric-sub">expand(fold(tree)) == tree (100.0%)</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">PyTorch CPU 前向 &amp; 梯度等价</div>
+            <div class="metric-val" style="color:var(--ok)">32 / 32 (0.0)</div>
+            <div class="metric-sub">max_fwd_diff = 0.0 · max_grad_diff = 0.0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">实测自动折叠命中</div>
+            <div class="metric-val" style="color:var(--motif)">${mr.total_motif_instances_folded} 处 / ${mr.files_compressed_by_motifs} 份</div>
+            <div class="metric-sub">AST 总节点 ${mr.total_ast_nodes_before} → ${mr.total_ast_nodes_after} (-${mr.ast_node_reduction_pct}%)</div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-head">
+            <span>全部 32 个已实现并完成 CPU 0.0 验证的白盒 Motif 标准库 (点击任一行可筛选对应 Baseline 查看决策树)</span>
+            <span class="tag tag-motif">100% 展开回 6-L2 + 闭集 L3 · L2叶节点 = 0</span>
+          </div>
+          <div style="padding:12px;overflow-x:auto">
+            <table class="audit-tbl">
+              <thead>
+                <tr>
+                  <th>白盒 Motif 算子 ID</th>
+                  <th>适用领域</th>
+                  <th>全库实测命中 (文件数 / 折叠次数)</th>
+                  <th>底层白盒 6-L2 + L3 原语展开模式</th>
+                  <th>功能说明</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody style="font-family:var(--mono)">
+                ${mr.per_motif_stats.map(m => `
+                  <tr>
+                    <td><strong style="color:var(--motif)">${esc(m.id)}</strong></td>
+                    <td>${esc(m.category)}</td>
+                    <td>${m.instances_folded > 0 ? `<span class="tag tag-ok">${m.files_hit} 份 / ${m.instances_folded} 处</span>` : `<span class="tag">架构标准库已就绪 (MODA/ResNet参考)</span>`}</td>
+                    <td>${esc(m.pattern)}</td>
+                    <td style="font-family:var(--sans)">${esc(m.desc)}</td>
+                    <td>${m.files_hit > 0 ? `<button type="button" class="btn btn-sm motif-active" data-filter-motif="${esc(m.id)}">查看命中模型</button>` : `<span style="color:var(--ink-3);font-size:11px">CPU 0.0 已验</span>`}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (state.activeTab === "code") {
+      const pyText = synthesizeCanonicalPython(rec);
+      box.innerHTML = `
+        <div class="code-grid-2">
+          <div class="panel-card">
+            <div class="panel-head">
+              <span>${esc(rec.id)} · ${state.useMotifView && rec.fprog ? "自动应用 Motif 后的 CFG v2.2 JSON" : "纯闭集原语 CFG v2.2 JSON"}</span>
+              <div style="display:flex;gap:5px">
+                <button type="button" class="btn btn-sm ${!state.useMotifView ? "active" : ""}" data-set-motif-view="0">纯原语 JSON</button>
+                <button type="button" class="btn btn-sm ${state.useMotifView ? "motif-active" : ""}" data-set-motif-view="1">Motif JSON</button>
+                <button type="button" class="btn btn-sm" data-copy="cfg-json">复制 JSON</button>
+              </div>
+            </div>
+            <pre class="code-pre">${esc(JSON.stringify(compiled.fullDoc, null, 2))}</pre>
+          </div>
+          <div class="panel-card">
+            <div class="panel-head">
+              <span>${esc(rec.id)} · 顺带生成的规范化 Python 源码 (First-Use __init__ 序)</span>
+              <button type="button" class="btn btn-sm" data-copy="canon-py">复制 Python</button>
+            </div>
+            <pre class="code-pre">${esc(pyText)}</pre>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (state.activeTab === "github") {
+      box.innerHTML = `
+        <div class="panel-card">
+          <div class="panel-head">
+            <span>MetaCircleAI GitHub 公私分离上线与组织 Token 强制鉴权架构</span>
+            <span class="tag tag-ok">零私有数据泄露 · GitHub 官方组织权限 API 实时拦截</span>
+          </div>
+          <div style="padding:14px;display:flex;flex-direction:column;gap:10px;font-size:12.5px">
+            <p style="margin:0">
+              为满足<strong>「上线到 GitHub，但查看必须持有能访问 MetaCircleAI 组织的 GitHub Token」</strong>，系统采用<strong>「私有数据仓 + 零数据 Pages 前端鉴权壳」</strong>双仓隔离部署：
+            </p>
+            <div class="code-grid-2">
+              <div style="padding:10px 12px;border:1px solid var(--border);border-radius:6px;background:var(--bg-paper)">
+                <strong>1. 私有数据仓 (Private Repository): <code>MetaCircleAI/cfg-baselines-1197</code></strong><br>
+                <code>private: true</code>，仅对具备 <code>MetaCircleAI</code> 组织权限的成员/Token 开放。存放 <code>dataset_1197_payload.json</code>（含全部 1,197 棵纯原语树 + Motif 折叠树 + 32 Motif 标准库）、<code>cfg_v22_baselines_1197_with_motifs.jsonl</code> 及 <code>1,197</code> 份 <code>canonical_python/*.py</code>。无权限或匿名请求均返回 HTTP 404。
+              </div>
+              <div style="padding:10px 12px;border:1px solid var(--border);border-radius:6px;background:var(--bg-paper)">
+                <strong>2. 零数据 GitHub Pages 工作台: <code>MetaCircleAI/cfg-baselines-viewer</code></strong><br>
+                源码内<strong>零任何私有模型代码或路径</strong>。打开网页首先弹出 Token 验证框，浏览器直接请求 <code>api.github.com/repos/MetaCircleAI/cfg-baselines-1197</code> 校验组织访问权限；通过后才将私有数据包拉入浏览器内存渲染本工作台。
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  function renderAll() {
+    if (!DATA) return;
+    if (!state.activeId && DATA.records.length) {
+      const hero = DATA.records.find(r => r.motifs && Object.keys(r.motifs).length >= 2 && r.reord) || DATA.records[0];
+      state.activeId = hero.id;
+    }
+    const rec = getActiveRecord();
+    const compiled = compileRecordToAstAndCircuit(rec);
+    renderSidebar();
+    renderHeader(rec, compiled);
+    document.querySelectorAll("#tabsList .tab-btn").forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-tab") === state.activeTab);
+    });
+    const mBtn = document.getElementById("btnToggleMotifMode");
+    mBtn.classList.toggle("motif-active", state.useMotifView);
+    mBtn.textContent = state.useMotifView ? "✦ 自动应用 Motif 折叠树" : "纯闭集原语树 (0 Motif)";
+    document.getElementById("btnFilterMotifOnly").classList.toggle("active", state.onlyMotifHit);
+    document.getElementById("btnToggleL4").classList.toggle("active", state.showL4);
+    document.getElementById("btnFilterReord").classList.toggle("active", state.onlyReordered);
+    document.getElementById("zoomLabel").textContent = Math.round(state.zoom * 100) + "%";
+    renderTabBody(rec, compiled);
+  }
+
+  document.addEventListener("input", (ev) => {
+    if (ev.target.id === "searchInput") {
+      state.searchQuery = ev.target.value;
+      state.pageLimit = 120;
+      renderSidebar();
+    } else if (ev.target.id === "paretoSlider") {
+      state.paretoBudgetK = Number(ev.target.value);
+      renderAll();
+    }
+  });
+
+  document.addEventListener("click", (ev) => {
+    const mExpBtn = ev.target.closest("[data-toggle-motif]");
+    if (mExpBtn) {
+      ev.stopPropagation();
+      const mk = mExpBtn.getAttribute("data-toggle-motif");
+      if (state.expandedMotifNodes.has(mk)) state.expandedMotifNodes.delete(mk);
+      else state.expandedMotifNodes.add(mk);
+      renderAll();
+      return;
+    }
+    const setMvBtn = ev.target.closest("[data-set-motif-view]");
+    if (setMvBtn) {
+      state.useMotifView = setMvBtn.getAttribute("data-set-motif-view") === "1";
+      state.selectedNodeId = "root";
+      renderAll();
+      return;
+    }
+    const filtMBtn = ev.target.closest("[data-filter-motif]");
+    if (filtMBtn) {
+      const mid = filtMBtn.getAttribute("data-filter-motif");
+      state.motifFilter = mid;
+      state.domainFilter = "all";
+      state.useMotifView = true;
+      const firstHit = DATA.records.find(r => r.motifs && r.motifs[mid]);
+      if (firstHit) state.activeId = firstHit.id;
+      state.activeTab = "diagram";
+      state.selectedNodeId = "root";
+      renderAll();
+      return;
+    }
+    const colBtn = ev.target.closest("[data-toggle-collapse]");
+    if (colBtn) {
+      ev.stopPropagation();
+      const cid = colBtn.getAttribute("data-toggle-collapse");
+      if (state.collapsedIds.has(cid)) state.collapsedIds.delete(cid);
+      else state.collapsedIds.add(cid);
+      renderAll();
+      return;
+    }
+    const nodeG = ev.target.closest(".tree-node-g");
+    if (nodeG) {
+      state.selectedNodeId = nodeG.getAttribute("data-node-id");
+      renderAll();
+      return;
+    }
+    const domBtn = ev.target.closest("[data-dom]");
+    if (domBtn) {
+      state.domainFilter = domBtn.getAttribute("data-dom");
+      state.pageLimit = 120;
+      renderSidebar();
+      return;
+    }
+    const recBtn = ev.target.closest("[data-recid]");
+    if (recBtn) {
+      state.activeId = recBtn.getAttribute("data-recid");
+      state.collapsedIds.clear();
+      state.selectedNodeId = "root";
+      renderAll();
+      return;
+    }
+    const jumpA = ev.target.closest("[data-jump]");
+    if (jumpA) {
+      ev.preventDefault();
+      state.activeId = jumpA.getAttribute("data-jump");
+      state.activeTab = "diagram";
+      state.collapsedIds.clear();
+      state.selectedNodeId = "root";
+      renderAll();
+      return;
+    }
+    const tabBtn = ev.target.closest(".tab-btn[data-tab]");
+    if (tabBtn) {
+      state.activeTab = tabBtn.getAttribute("data-tab");
+      renderAll();
+      return;
+    }
+    const pmodeBtn = ev.target.closest("[data-pmode]");
+    if (pmodeBtn) {
+      state.paretoMode = pmodeBtn.getAttribute("data-pmode");
+      state.paretoBudgetK = state.paretoMode === "algebraic_core" ? 55 : 77;
+      renderAll();
+      return;
+    }
+    const setkBtn = ev.target.closest("[data-setk]");
+    if (setkBtn) {
+      state.paretoBudgetK = Number(setkBtn.getAttribute("data-setk"));
+      renderAll();
+      return;
+    }
+    const copyBtn = ev.target.closest("[data-copy]");
+    if (copyBtn) {
+      const rec = getActiveRecord();
+      const compiled = compileRecordToAstAndCircuit(rec);
+      if (copyBtn.getAttribute("data-copy") === "cfg-json") copyText(JSON.stringify(compiled.fullDoc, null, 2), "CFG JSON");
+      else copyText(synthesizeCanonicalPython(rec), "规范化 Python");
+      return;
+    }
+    const actBtn = ev.target.closest("[data-action]");
+    if (actBtn) {
+      const act = actBtn.getAttribute("data-action");
+      if (act === "load-more") { state.pageLimit += 200; renderSidebar(); }
+      else if (act === "clear-motif-filter") { state.motifFilter = ""; renderAll(); }
+      return;
+    }
+    if (ev.target.id === "btnToggleMotifMode") { state.useMotifView = !state.useMotifView; state.selectedNodeId = "root"; renderAll(); }
+    else if (ev.target.id === "btnFilterMotifOnly") { state.onlyMotifHit = !state.onlyMotifHit; state.pageLimit = 120; renderAll(); }
+    else if (ev.target.id === "btnToggleL4") { state.showL4 = !state.showL4; renderAll(); }
+    else if (ev.target.id === "btnFilterReord") { state.onlyReordered = !state.onlyReordered; state.pageLimit = 120; renderAll(); }
+    else if (ev.target.id === "btnZoomOut") { state.zoom = Math.max(0.6, Math.round((state.zoom - 0.15) * 100) / 100); renderAll(); }
+    else if (ev.target.id === "btnZoomIn") { state.zoom = Math.min(1.45, Math.round((state.zoom + 0.15) * 100) / 100); renderAll(); }
+  });
+
+  async function unlockWithGitHubToken() {
+    const repo = document.getElementById("ghRepoInput").value.trim() || "MetaCircleAI/cfg-baselines-1197";
+    const tok = document.getElementById("ghTokenInput").value.trim();
+    const errEl = document.getElementById("authErrorMsg");
+    const btn = document.getElementById("btnAuthUnlock");
+    errEl.hidden = true;
+    if (!tok) {
+      errEl.textContent = "请输入具有 MetaCircleAI 组织访问权限的 GitHub Token";
+      errEl.hidden = false;
+      return;
+    }
+    btn.textContent = "正在向 GitHub 验证 MetaCircleAI 组织权限并拉取 1,197 棵树…";
+    btn.disabled = true;
+    try {
+      const orgResp = await fetch("https://api.github.com/repos/" + repo, {
+        headers: { "Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json" }
+      });
+      if (!orgResp.ok) {
+        throw new Error("MetaCircleAI 仓库权限校验失败 (HTTP " + orgResp.status + ") — 请确认该 Token 具备 MetaCircleAI 组织 repo 权限");
+      }
+      const repoMeta = await orgResp.json();
+      if (!repoMeta.owner || repoMeta.owner.login.toLowerCase() !== "metacircleai") {
+        throw new Error("安全拦截：目标数据源必须归属于 MetaCircleAI 组织");
+      }
+      const dataResp = await fetch("https://api.github.com/repos/" + repo + "/contents/dataset_1197_payload.json", {
+        headers: { "Authorization": "Bearer " + tok, "Accept": "application/vnd.github.raw+json" }
+      });
+      if (!dataResp.ok) {
+        throw new Error("拉取 dataset_1197_payload.json 失败 (HTTP " + dataResp.status + ")");
+      }
+      DATA = await dataResp.json();
+      try { sessionStorage.setItem("mc_cfg_repo", repo); } catch (_) {}
+      document.getElementById("authGate").hidden = true;
+      renderAll();
+      showToast("MetaCircleAI 组织验证通过 · 已加载 1,197 棵决策树与 32 Motifs");
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.hidden = false;
+    } finally {
+      btn.textContent = "验证 MetaCircleAI 权限并加载 1,197 决策树";
+      btn.disabled = false;
+    }
+  }
+
+  document.getElementById("btnAuthUnlock").addEventListener("click", unlockWithGitHubToken);
+
+  if (!DATA) {
+    document.getElementById("authGate").hidden = false;
+  } else {
+    renderAll();
+  }
+})();
+</script>
+</body>
+</html>
