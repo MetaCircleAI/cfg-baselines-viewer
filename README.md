@@ -11,3 +11,5 @@ The grammar is maintained under grammars/cfg20 in MetaCircleAI/task-infra.
 The left pane displays the compiler's decision tree. L2 opens required structural slots and L3 calls carry only parameters. Open an implementation to inspect its internal graph. The execution pane retains the original edges. The token view uses the stored protocol rows, with no line separator following a closing pop. Visual wrapping and indentation do not consume symbols.
 
 Select a call to inspect its parameters and source lines. The viewer distinguishes exact Motif calls from groups inferred from repeated layers. Where a verified alternative exists, switch between the original and compact forms to compare their symbols, shared definitions and prediction spans. The original source stays available.
+
+The library displays the compiler's current interface level. A closed call is L3 even when its implementation contains branches. The original Context remains available for replay, including any historical labels.

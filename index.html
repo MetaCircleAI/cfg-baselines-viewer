@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EGBkr4T4L9DN752uPaNzM9DCttJ41H8TyGGN9PS+dDk='; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jLTMdF6IS70Cu3nhBpAZ1vsSfqRL5JBewOD/itR4BA4='; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CFG 2.0 · AGY Paper 工作台</title>
 <style>
@@ -1204,6 +1204,11 @@ a{color:var(--l2)}
       }).join("")}</div></div>`;
   }
 
+  function libraryInfo(m){
+    const {level:archived, ...entry}=m;
+    const level=DATA.meta.decisionProjection?.libraryLevels?.[m.id];
+    return level?{...entry,level}:entry;
+  }
   function showLibrary(r){
     const items=library().filter(m=>(state.group==="all"||state.group===m.kind)&&(state.libraryLabel===""||m.labels.includes(state.libraryLabel))&&
       [m.id,m.desc,m.category,m.pattern,m.basis,...m.labels].join(" ").toLowerCase().includes(state.libraryQuery.toLowerCase().trim()));
@@ -1214,7 +1219,7 @@ a{color:var(--l2)}
       return `<article class="panel-card item"><div class="toolbar">${badge(levelTag(m.id)+kinds[m.kind],live?"tag-ok":"tag-l2")}${inUse?badge("本配置","tag-motif"):""}<b>${esc(m.id.slice(6))}</b></div><p>${esc(m.desc)}</p>
         <div class="toolbar">${m.labels.slice(1).map(label=>`<button class="label" data-label="${esc(label)}">${esc(label)}</button>`).join("")}</div>
         <code>${esc(m.pattern)}</code>
-        <details><summary>定义 · ${esc(m.version)}</summary><pre>${esc(pretty(m))}</pre></details>
+        <details><summary>登记信息 · ${esc(m.version)}</summary><pre>${esc(pretty(libraryInfo(m)))}</pre></details>
         <div class="toolbar">${live?btn("查看运行样例",`data-example="${esc(m.id)}"`):m.files_hit?btn(`${m.files_hit} 份归档`,`data-hit="${esc(m.id)}"`):badge(m.kind==="operator"?"按参数检查":"无归档命中")}
         ${btn(picked.has(m.id)?"移出清单":"加入清单",`data-pick="${esc(m.id)}"`,picked.has(m.id))}</div></article>`;
     }).join("");
@@ -1295,10 +1300,11 @@ a{color:var(--l2)}
       box.innerHTML=renderTokens(r);
     }else if(state.activeTab==="context"){
       const defs=definitions(r);
+      const archival=defs.some(m=>typeof m.level==="string"&&m.level!=="L"+(r.levels?.[m.id]??DATA.meta.decisionProjection?.libraryLevels?.[m.id]));
       box.innerHTML=`<div class="panel-card" style="margin-bottom:12px"><div class="panel-head">${r.declared?"本地 Context · "+defs.length+" 项":"本配置激活 "+defs.length+" / "+library().length}<div class="toolbar">${btn("浏览 Motif 库",'data-go="motifs"')}</div></div>
       <div class="note">${defs.length?defs.map(m=>badge((r.levels?.[m.id]?"L"+r.levels[m.id]+" · ":levelTag(m.id))+m.id,r.context.motifs.includes(m.id)?"tag-motif":"tag-l2")).join(" "):"没有激活的 Motif。"}</div>
       <div class="foot">紫色为直接引用，绿色为依赖。版本 ${(DATA.meta.decisionProjection?.taskCommit||DATA.meta.taskCommit).slice(0,9)} · 记录 SHA-256  ${esc(r.binding)}</div></div>`+
-      (r.context?sourcePanel("context · 版本锁定",pretty(r.context),"ctx")+sourcePanel("定义与依赖",pretty(defs),"defs"):"")+
+      (r.context?sourcePanel("context · 版本锁定",pretty(r.context),"ctx")+sourcePanel("原始定义与依赖",pretty(defs),"defs",archival?"原始 level 是历史标签。当前层级由结构槽决定，见上方标记。复制保留版本原文。":""):"")+
       (r.verification||r.imported?sourcePanel("CPU 记录",pretty(r.verification||r.imported)):"");
     }else if(state.activeTab==="motifs"){
       box.innerHTML=`<div class="panel-card"><div class="panel-head"><div class="toolbar"><input class="search-box" id="librarySearch" placeholder="按名称、标签、用途筛选" aria-label="搜索 Motif" value="${esc(state.libraryQuery)}"></div><div class="toolbar" id="manifestTools"></div></div>
