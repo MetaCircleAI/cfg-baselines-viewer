@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ab9PAVsgInmr+q7PWASgBL5O90ztsyOkkGLJiVdwtH8='; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Djso/vhRgExl+dHY8iwxC5O5WSV3ZZEtnYHo/dTKOZc='; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CFG 2.0 · AGY Paper 工作台</title>
 <style>
@@ -286,6 +286,38 @@ a{color:var(--l2)}
 .source-delta .line b{color:inherit;opacity:.7;text-indent:0}
 .inspector-bar .source-delta{border:0;margin:0;border-radius:0}
 @media(max-width:860px){.source-delta{grid-template-columns:minmax(0,1fr)}#tabStatus{flex-wrap:wrap}}
+[hidden]{display:none!important}
+#variantStrip,.filterpair,.facts,.pager{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#variantStrip{min-width:0;margin-top:3px}
+#variantStrip .flex{flex:1}
+.config-name{font-family:var(--mono);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2);max-width:75%}
+#variantStrip select,.filterpair select{border:1px solid var(--border-strong);font-family:inherit;color:var(--ink);border-radius:6px;background:white;padding:4px 5px;font-size:12px;min-width:0;max-width:min(530px,65%)}
+.filterpair{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:100%;margin-top:3px}
+.filterpair select{max-width:100%;font-size:11px}
+.tag-muted{background:var(--bg-paper);color:var(--ink-2);border:1px solid var(--border)}
+.facts,.issue,.pathline{margin-bottom:9px;font-size:12px;line-height:1.55;overflow-wrap:anywhere;color:var(--ink-2)}
+.facts span:first-child{font-weight:650;color:var(--ink)}
+.issue{background:#fff5e9;border:1px solid #fbd0aa;color:#923809;border-radius:7px;padding:10px 12px}
+.pathline{font:11px var(--mono)}
+.panel-card + .panel-card{margin-top:10px}
+.split-grid .panel-card+.panel-card{margin-top:0}
+.source-panel .source{max-height:calc(100vh - 290px)}
+.tabs-list{overflow-x:auto;flex-wrap:nowrap;min-width:0}
+.tab-status{flex-shrink:0}.tab-status:empty{display:none}
+.rh-title{font-size:16px}
+.ch-title{overflow-wrap:anywhere;word-break:normal}
+.ch-meta{font-size:10.5px;flex-wrap:wrap;line-height:1.5}
+.ch-card:focus-visible,.tab-btn:focus-visible,button:focus-visible{outline:2px solid #0f766e;outline-offset:-2px}
+.panel-head{min-height:34px}
+.diagram-area .svg-stage{height:clamp(330px,calc(100vh - 390px),1150px)}
+.inspector-bar .source{max-height:108px}
+@media(min-width:1590px){.workspace{grid-template-columns:310px minmax(0,1fr)}.ch-title{font-size:13px}.rh-title{font-size:17px}.tab-btn{font-size:13px}}
+@media(max-width:880px){.workspace{grid-template-rows:minmax(180px,30vh) minmax(0,1fr)}.diagram-area .svg-stage{height:405px}.source-panel .source{max-height:55vh}.tab-status:not(:empty){display:flex;flex-wrap:wrap;gap:4px}.tabs-bar{flex-wrap:wrap}.tab-btn{font-size:11.5px}.ch-card{padding:7px}.rh-desc{display:block}.top-controls{gap:3px}.rh-title{font-size:14px}.domain-bar{padding:7px 10px;gap:4px}.filterpair{max-width:320px}}
+@media(max-width:650px){#variantStrip select{max-width:64%}.ch-card{flex-shrink:0}.rh-desc{font-size:11px}.tab-body{padding:8px}.tabs-list{overflow:auto;flex-shrink:1}.sidebar{max-height:40vh}.tab-btn{padding-inline:6px}.panel-head{flex-wrap:wrap}.inspector-bar .source{max-height:162px}.diagram-area .svg-stage{height:360px}}
+#variantNumber{width:67px;background:#fffefb;border:1px solid #c9c3b7;border-radius:5px;height:30px;font:12px ui-monospace,monospace;color:#222;padding:2px 5px}#variantNumber:focus-visible{outline:2px solid #0b786e;outline-offset:1px}
+.tabs-list .tab-btn{white-space:nowrap;flex:0 0 auto}
+@media(max-width:880px){.tabs-list{padding-block:1px;max-width:100%}.tabs-bar{align-items:center}.tab-status{max-width:25%}#variantStrip{flex-wrap:wrap}#chooseVariant{max-width:calc(100vw - 60px)}.inspector-bar .source{max-height:146px}}
+
 </style>
 </head>
 <body>
@@ -346,6 +378,7 @@ a{color:var(--l2)}
           </div>
           <div id="recBadges" class="rh-badges"></div>
         </div>
+        <div id="variantStrip" hidden></div>
       </section>
 
       <nav class="tabs-bar">
@@ -357,6 +390,8 @@ a{color:var(--l2)}
           <button class="tab-btn" data-tab="json" type="button">JSON</button>
           <button class="tab-btn" data-tab="python" type="button">Python</button>
           <button class="tab-btn" data-tab="tokens" type="button">Token Protocol</button>
+          <button class="tab-btn" data-tab="author" type="button" hidden>作者源码</button>
+          <button class="tab-btn" data-tab="evidence" type="button" hidden>核验</button>
           <button class="tab-btn" data-tab="motifs" type="button">Motif 库</button>
           <button class="tab-btn" data-tab="context" type="button">Context</button>
         </div>
@@ -378,7 +413,7 @@ a{color:var(--l2)}
 
 
   const state = {
-    domainFilter: "all",
+    domainFilter:"model", area:"", proof:"",tokenPage:0,
     motifFilter: "",
     searchQuery: "",
     libraryQuery:"", group:"all", libraryLabel:"",
@@ -439,7 +474,7 @@ a{color:var(--l2)}
       const group=hidden(byId.get(b.treeId));
       if(!group){flowBlocks.push(b);aliases.set(b.id,b.id);continue;}
       if(!groups.has(group.id)){
-        const agg={id:b.id,treeId:group.id,kind:"motif",padTop:b.padTop,title:group.title,sub:group.badge,count:0};
+        const agg={id:b.id,treeId:group.id,kind:"motif",padTop:b.padTop,title:group.title,sub:group.badge,hint:group.hint,count:0};
         groups.set(group.id,agg);flowBlocks.push(agg);
       }
       const agg=groups.get(group.id);agg.count++;aliases.set(b.id,agg.id);
@@ -533,7 +568,7 @@ a{color:var(--l2)}
         <rect x="${p.x}" y="${p.y}" width="${nodeW}" height="${nodeH}" rx="7" fill="${dark ? "#18181B" : c.cardBg}" stroke="${isSel ? "#18181B" : c.stroke}" stroke-width="${sw}"/>
         <rect x="${p.x + 6}" y="${p.y + 5}" width="103" height="14" rx="3" fill="${dark ? (n.level === 5 ? "#6D28D9" : "#3730A3") : c.bg}"/>
         <text x="${p.x + 9}" y="${p.y + 15}" font-family="ui-monospace, monospace" font-size="9.3" font-weight="700" fill="${dark ? "#FFFFFF" : c.tag}">${esc(n.badge)}</text>
-        ${n.motifKey ? `<g data-toggle-motif="${esc(n.motifKey)}"><rect x="${p.x + nodeW - 42}" y="${p.y + 4}" width="36" height="15" rx="3" fill="#DDD6FE"/><text x="${p.x + nodeW - 24}" y="${p.y + 14.5}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.2" font-weight="700" fill="#5B21B6">${n.isExpandedMotif ? "合起" : "拆一层"}</text></g>` : (kids.length && n.id !== "root" ? `<g data-toggle-collapse="${esc(n.id)}"><rect x="${p.x + nodeW - 34}" y="${p.y + 4}" width="28" height="15" rx="3" fill="${isCol ? "#FEF3C7" : "rgba(0,0,0,0.05)"}"/><text x="${p.x + nodeW - 20}" y="${p.y + 14.5}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.4" font-weight="700" fill="${isCol ? "#92400E" : (dark ? "#D6D3C9" : "#52524E")}">${isCol ? "+" + kids.length : "▾" + kids.length}</text></g>` : "")}
+        ${n.motifKey ? `<g data-toggle-motif="${esc(n.motifKey)}"><rect x="${p.x + nodeW - 42}" y="${p.y + 4}" width="36" height="15" rx="3" fill="#DDD6FE"/><text x="${p.x + nodeW - 24}" y="${p.y + 14.5}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.2" font-weight="700" fill="#5B21B6">${n.isExpandedMotif ? "合起" : n.groupKind?"展开":"拆一层"}</text></g>` : (kids.length && n.id !== "root" ? `<g data-toggle-collapse="${esc(n.id)}"><rect x="${p.x + nodeW - 34}" y="${p.y + 4}" width="28" height="15" rx="3" fill="${isCol ? "#FEF3C7" : "rgba(0,0,0,0.05)"}"/><text x="${p.x + nodeW - 20}" y="${p.y + 14.5}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.4" font-weight="700" fill="${isCol ? "#92400E" : (dark ? "#D6D3C9" : "#52524E")}">${isCol ? "+" + kids.length : "▾" + kids.length}</text></g>` : "")}
         <text x="${p.x + 8}" y="${p.y + 30}" font-family="ui-monospace, monospace" font-size="11.5" font-weight="600" fill="${dark ? "#FAF8F2" : (n.level === 5 ? "#4C1D95" : "#18181B")}">${esc(trunc(n.title, 23))}</text>
         <text x="${p.x + 8}" y="${p.y + 41}" font-family="ui-monospace, monospace" font-size="9.3" fill="${dark ? "#D6D3C9" : "#52524E"}">${esc(trunc(n.sub, 27))}</text>
       </g>`;
@@ -570,7 +605,7 @@ a{color:var(--l2)}
         const xr = padX + boxW, y1 = s.y + boxH / 2, y2 = t.y + boxH / 2;
         const sp = e.kind === "reuse" ? 66 : Math.min(56, 24 + Math.abs(y2 - y1) * 0.1);
         const col = e.kind === "reuse" ? "#3730A3" : "#9A3412";
-        return `<g><path d="M${xr} ${y1} C${xr + sp} ${y1}, ${xr + sp} ${y2}, ${xr} ${y2}" fill="none" stroke="${col}" stroke-width="1.35" stroke-dasharray="4 3"/><text x="${xr + sp - 28}" y="${(y1 + y2) / 2}" font-family="ui-monospace, monospace" font-size="8.4" font-weight="700" fill="${col}">${esc(e.label)}</text></g>`;
+        return `<g><path d="M${xr} ${y1} C${xr + sp} ${y1}, ${xr + sp} ${y2}, ${xr} ${y2}" fill="none" stroke="${col}" stroke-width="1.35" stroke-dasharray="4 3"/><text x="${xr + sp - 28}" y="${(y1 + y2) / 2}" font-family="ui-monospace, monospace" font-size="8.4" font-weight="700" fill="${col}">${esc(textFit(e.label,12))}<title>${esc(e.label)}</title></text></g>`;
       }
       const cx = padX + boxW / 2, y1 = s.y + boxH, y2 = t.y;
       if (y2 <= y1) return "";
@@ -601,52 +636,371 @@ a{color:var(--l2)}
 
   const $=id=>document.getElementById(id);
   const cats={nlp_lm:"语言",tabular_general:"表格",vision_2d:"视觉",bio_seq:"序列",quant_finance:"量化",time_series:"时序",ai4science_pde:"科学计算",robotics_vla:"具身",generative_diffusion:"生成",trial:"固定宿主",module:"模块",architecture:"整网",reference:"示例"};
-  const allRows=()=>[...DATA.trials,...(DATA.authorModels||DATA.nativeCases||[]),...(DATA.importCases||[]),...DATA.examples,DATA.reference,...DATA.records];
+  let INDEX, allSource, files, selected, partRead, release;
+  let generation = 0;
+  const current = () => selected && selected.id===state.activeId ? selected : null;
+  const status = {feature:"NumPy 前向一致",exact:"CPU 逐值一致",flat:"输出一致 · 无可更新参数",order:"注册顺序有差异",test:"运行待修",static:"仅静态生成",parse:"未生成"};
+  const types = {model:"模型",component:"组件",model_factory:"外部工厂",bound:"依赖宿主",algorithm:"算法",scaffold:"宿主或工具",config:"配置",fixture:"对照样例"};
+  const scopes = {direct:"作者原稿",slice:"作者模型切片",selector:"原入口的选定分支",linked:"关联实现",dependency:"依赖绑定稿"};
+  function badgeStatus(r){
+    const v=r.choice;
+    return r.initialization?"初始化已核对":v?.cross?"跨框架容差通过":v?status[v.state]||"待核":types[r.role];
+  }
+  function makeView(g,labels={}){
+    // Tuple positions and token boundaries are exported by Python.
+    const tree=i=>i<0?null:i===0?"root":"n"+i;
+    const nodes=g.nodes.map(([p,level,badge,title,sub,lo,hi,scope,extra],i)=>
+      ({id:tree(i),parentId:tree(p),level,badge,title:labels[i]?.[0]??title,sub:labels[i]?.[1]??sub,hint:labels[i],lines:[lo,hi],scope:scope.map(tree),...(extra===1?{motifKey:tree(i),groupKind:"scope"}:extra?{stateLines:extra}:{})}));
+    const blocks=g.blocks.map(([k,title,sub,kind],i)=>({id:"b"+i,treeId:tree(k),title,sub,kind,hint:labels[k]}));
+    const edges=g.edges.map(([a,b,kind,label])=>({from:"b"+a,to:"b"+b,kind,label}));
+    let start=0;
+    const rows=g.protocol.map(([indent,cut,...tokens])=>{const row={indent,tokens,start};if(cut!==-1)row.suffix=cut;start+=tokens.length;return row;});
+    if(start!==g.count)throw new Error("协议长度不一致");
+    return {nodes,blocks,edges,frames:[],source:g.source,source_sha256:g.source_sha256,mermaid:g.mermaid,symbols:{rows,count:start}};
+  }
+  const sha=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("");
+  async function unpack(bytes,expected){
+    if(await sha(bytes)!==expected)throw new Error("文件指纹不符，请重新加载。");
+    return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
+  }
+  const cache=new Map();
+  async function loadView(v){
+    const [index,off,size,h]=v.blob, name="part-"+String(index).padStart(3,"0")+".bin";
+    const p=release.parts[name];
+    if(!p||!Number.isInteger(off)||off<0||!(size>0)||off+size>p.bytes)throw new Error("当前配置缺少数据索引。");
+    if(!cache.has(name)){
+      const promise=(async()=>{
+        const data=new Uint8Array(await partRead(name));
+        if(data.length!==p.bytes||await sha(data)!==p.sha256)throw new Error("配置分片与清单不一致。");
+        return data;
+      })();
+      if(cache.size>=4)cache.delete(cache.keys().next().value);
+      cache.set(name,promise);
+      promise.catch(()=>cache.delete(name));
+    }
+    const bytes=await cache.get(name);
+    const g=await unpack(bytes.slice(off,off+size),h);
+    const enc=new TextEncoder();
+    if(await sha(enc.encode(g.code))!==v.codeSHA||await sha(enc.encode(g.source))!==g.source_sha256)
+      throw new Error("源码与候选指纹不一致。");
+    return g;
+  }
+  const oldRows=()=>[...DATA.trials,...(DATA.authorModels||DATA.nativeCases||[]),...(DATA.importCases||[]),...DATA.examples,DATA.reference];
+  const allRows=()=>[...allSource,...oldRows()];
   const library=()=>DATA.motifReport.per_motif_stats;
-  const getActiveRecord=()=>[...allRows(),...(DATA.authorVariants||[])].find(r=>r.id===state.activeId)||DATA.trials[0];
-  const hasHost=r=>Boolean(r.trial);
-  const showName=r=>r.status==="executable"?r.name:r.id+" · "+r.name;
+  const getActiveRecord=()=>current()||[...oldRows(),...(DATA.authorVariants||[])].find(r=>r.id===state.activeId)||DATA.trials[0];
+  const hasHost=r=>Boolean(r.trial||r.choice?.pin&&r.view&&!r.archive);
+  const showName=r=>r.full?r.name:r.status==="executable"?r.name:r.id+" · "+r.name;
   const pretty=x=>JSON.stringify(x,null,2);
   const dict=new Map();
   const definitions=r=>r.declared||r.active.map(k=>dict.get(k));
   const diffLabel=r=>r.edit?r.edit.field+"  "+r.edit.before+" → "+r.edit.after:r.trial?"blocks  2 → 3":"";
   const evidenceLabel=r=>r.fixedInterface?"含固定接口 · 对拍通过":r.imported?"静态导入 · 对拍通过":r.dom==="author"?(r.verification?.direct_author_comparison===false?"改参执行 · 3 种子":"作者对拍 · 3 种子"):statusText[r.status];
   const sessionFor=r=>r.groupKey?DATA.authorSessions[r.groupKey]:r.trial?DATA.session:null;
-
   const picked=new Set();
   const pickManifest=()=>({motifs:[...picked],versions:Object.fromEntries([...picked].map(k=>[k,dict.get(k).version]))});
   const badge=(txt,cls="")=>`<span class="tag ${cls}">${esc(txt)}</span>`;
   const btn=(text,action,on=false)=>`<button type="button" class="btn btn-sm ${on?"active":""}" ${action}>${esc(text)}</button>`;
+  const groupOf=r=>r.role==="model"?"model":r.role==="component"?"component":r.role==="model_factory"?"factory":"rest";
   function getFilteredRecords(){
-    const q=state.searchQuery.trim().toLowerCase();
-    return allRows().filter(r=>{
-      if(state.domainFilter==="archive"?!DATA.records.includes(r):state.domainFilter!=="all"&&r.dom!==state.domainFilter)return false;
-      if(state.motifFilter && !r.active.includes(state.motifFilter) && !r.motifs[state.motifFilter])return false;
-      if(!q)return true;
-      return [r.id,r.name,r.path,r.dom,r.fam,cats[r.dom],...r.l3,...r.active,...(r.labels||[])].join(" ").toLowerCase().includes(q);
+    const terms=state.searchQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const chosen=state.domainFilter;
+    const pool=state.motifFilter?allSource:chosen==="prior"?DATA.authorModels:chosen==="examples"?oldRows():chosen==="any"?allRows():allSource;
+    return pool.filter(r=>{
+      if(!["examples","prior","any","all"].includes(chosen)&&groupOf(r)!==chosen)return false;
+      if(state.area&&r.domain!==state.area)return false;
+      if(state.proof==="exact"&&!r.exact&&r.status!=="executable")return false;
+      if(state.proof==="cross"&&!r.crossCount)return false;
+      if(state.proof==="feature"&&!r.forwardCount)return false;
+      if(state.proof==="flat"&&!r.flatCount)return false;
+      if(state.proof==="gap"&&!(r.missing||r.excluded||r.vs?.some(v=>!v.cross&&!["exact","flat","feature"].includes(v.state))))return false;
+      if(state.proof==="old"&&(!r.old||!["both","incomplete","backend","open_slot"].includes(r.old.category)))return false;
+      if(state.motifFilter&&!r.active.includes(state.motifFilter)&&!r.motifs[state.motifFilter])return false;
+      if(!terms.length)return true;
+      const text=r.lookup||[r.id,r.name,r.path,r.dom,r.fam,cats[r.dom],...r.l3,...r.active,...(r.labels||[])].join(" ").toLowerCase();
+      return terms.every(t=>text.includes(t));
     });
   }
   function renderSidebar(){
-    const groups=[["all","全部"],["trial","固定宿主"],["author","作者对拍"],...(DATA.importCases?.length?[["import","Python 导入"]]:[]),["architecture","整网 "+DATA.meta.library.registered.architecture],["module","模块 "+DATA.meta.library.registered.module],["archive","归档 "+DATA.records.length]];
+    const groups=[["model","整网"],["component","组件"],["factory","外部工厂"],["rest","其他"],["all","全库 "+allSource.length],["prior","上版整网 "+DATA.authorModels.length],["examples","迁移样例"]];
+    const domains=[...new Set(allSource.map(t=>t.domain))].sort((a,b)=>a.localeCompare(b,"zh-CN"));
     $("domainBar").innerHTML=groups.map(([tag,label])=>`<button type="button" class="dom-chip ${state.domainFilter===tag?"active":""}" data-dom="${tag}">${label}</button>`).join("")+
-      `<select aria-label="归档类别" id="archiveDomain" class="dom-chip"><option value="archive">按类别</option>${Object.entries(DATA.summary.domains).map(([id,num])=>`<option value="${esc(id)}" ${state.domainFilter===id?"selected":""}>${esc(cats[id]||id)} · ${num}</option>`).join("")}</select>`;
+      (["examples","prior"].includes(state.domainFilter)?"":`<div class="filterpair"><select aria-label="模型类别" id="archiveDomain"><option value="">全部类别</option>${domains.map(id=>`<option ${state.area===id?"selected":""} value="${esc(id)}">${esc(id)}</option>`).join("")}</select>
+      <select aria-label="核验状态" id="proofFilter">${[["","全部状态"],["exact","CPU 逐值一致"],["cross","跨框架容差通过"],["feature","NumPy 前向一致"],["flat","无可更新参数"],["gap","待补依赖或核验"],["old",state.domainFilter==="all"?"旧版失败 822":"旧版未生成"]].map(([id,l])=>`<option ${state.proof===id?"selected":""} value="${id}">${l}</option>`).join("")}</select></div>`);
     const mf=$("motifFilterBanner");
     mf.hidden=!state.motifFilter;
     if(state.motifFilter)mf.innerHTML=`<span>${esc(state.motifFilter)}</span>`+btn("清除",'data-action="clear"');
     const filtered=getFilteredRecords(),shown=filtered.slice(0,state.pageLimit);
-    $("sidebarCountBar").innerHTML=`<span>${filtered.length.toLocaleString()} 份配置</span>`+(shown.length<filtered.length?btn("加载更多",'data-action="more"'):"");
+    $("sidebarCountBar").innerHTML=`<span>${filtered.length.toLocaleString()} ${state.domainFilter==="prior"?"份上版整网":state.domainFilter==="examples"?"份样例":"份源码"}</span>`+(shown.length<filtered.length?btn("加载更多",'data-action="more"'):"");
     $("challengeList").innerHTML=shown.map(r=>{
-      const count=Object.values(r.motifs).reduce((a,b)=>a+b,0);
-      const live=r.status==="executable";
+      const live=r.full?r.exact>0:r.status==="executable";
+      const right=r.full?(r.initialization?"初始化":r.forwardCount?"仅前向":r.vs.length?(r.crossCount?"跨框架":r.flatCount===r.vs.length?"无参数":r.exact?"CPU "+r.exact+"/"+r.vs.length:r.generated?"待核":"待补"):types[r.role]):live?"CPU":"示例";
       return `<button type="button" class="ch-card ${(state.activeId===r.id||r.pair?.some(k=>k.id===state.activeId))?"active":""}" data-recid="${esc(r.id)}">
        <div class="ch-card-top"><span class="ch-title">${esc(showName(r))}</span>
-       ${live?badge("CPU","tag-ok"):count?badge("× "+count,"tag-motif"):""}</div>
-       <div class="ch-meta"><span>${esc(live?r.fam:cats[r.dom]||r.dom)}</span><span>${esc(r.shortPath.slice(-24))}</span></div>
+       ${badge(right,live?"tag-ok":r.full&&!r.generated?"tag-muted":"tag-l3")}</div>
+       <div class="ch-meta"><span>${esc(r.full?r.domain:r.fam||cats[r.dom]||r.dom)}</span><span>${esc(r.full?r.key+" · "+r.fam:r.shortPath.slice(-24))}</span></div>
        </button>`;
-    }).join("")||'<div class="note">没有匹配的配置。</div>'+btn("重置筛选",'data-action="reset"');
+    }).join("")||'<div class="note">这个筛选下没有匹配项。</div>'+btn("在全库搜索",'data-action="widen"');
   }
+  function fullHeader(r){
+    const v=r.choice;
+    $("recTitle").textContent=r.name;
+    $("recDesc").textContent=[r.key, groupOf(r)==="model"?"整网":r.fam, v?.readout||[r.task,v?.name||r.entry].filter(Boolean).join(" · ")].filter(Boolean).join("  ·  ");
+    $("recDesc").title=r.path;
+    $("recBadges").innerHTML=(r.archive?badge("旧归档","tag-l3"):badge(badgeStatus(r),v?.state==="exact"||v?.cross||v?.numpy||r.initialization?"tag-ok":"tag-l3"))+
+      (v?.result&&!r.archive?badge(v.result.n.toLocaleString()+" 参数","tag-l2"):"")+
+      (v?.host==="replay_only"?badge("原题查表","tag-muted"):"");
+    $("variantStrip").innerHTML=selection(r);
+  }
+  function selection(r){
+    const opts=r.vs;
+    const x=r.choice?.index;
+    const titles=opts.map(t=>t.label);
+    let tools=opts.length===1?`<span class="config-name">${esc(titles[0])}</span>`:opts.length&&opts.length<=4&&titles.join("").length<90?
+       opts.map((v,i)=>btn(titles[i],`data-idx="${i}"`,!r.archive&&i===x)).join(""):opts.length>1?
+       `<select aria-label="模型配置" id="chooseVariant">${opts.map((v,i)=>`<option value="${i}" ${i===x?"selected":""}>${i+1} · ${esc(titles[i])}　${esc(v.cross?"跨框架容差通过":status[v.state])}</option>`).join("")}</select>`+
+       btn("‹",'aria-label="上一配置" data-idx="'+((x+opts.length-1)%opts.length)+'"')+btn("›",'aria-label="下一配置" data-idx="'+((x+1)%opts.length)+'"'):"";
+    if(opts.length>25)tools+=`<input id="variantNumber" type="number" inputmode="numeric" min="1" max="${opts.length}" step="1" value="${x+1}" aria-label="跳转到配置序号" title="输入序号后按回车">`;
+    if(opts.length>4)tools+=`<span class="mini">${opts.length>25?"":x+1} / ${opts.length}</span>`;
+    const original=DATA.authorModels.find(x=>x.groupKey===r.key);
+    const link=original&&!r.archive?btn("上版对照",`data-recid="${esc(original.id)}"`):"";
+    return tools+`<span class="flex"></span>`+link+btn(r.archive?"返回作者版本":"旧归档",'data-action="archive"',r.archive);
+  }
+
+  function detailPanel(r,box){
+    const v=r.choice,active=state.activeTab;
+    const hc=v?.host_validation==="gradient"?INDEX.gradHost:INDEX.host;
+    const sr=key=>INDEX.sources[key]||"";
+    const code=(title,h,key,at)=>sourcePanel(title,sr(h),key,"SHA-256  "+h,i=>at===i);
+    const title=(r.path||"").split("/").pop()||"作者原稿";
+    const info=`<div class="facts"><span>${esc([types[r.role],r.domain,r.framework].filter(Boolean).join(" · "))}</span><span>${esc(r.why||r.context||"")}</span></div>`;
+    const problem=v?.why||r.context||"";
+    const boundary=r.excluded?`<div class="issue">${esc(r.excluded)}</div>`:"";
+    const reference=v?.referenceSHA;
+    const extraRef=reference&&![r.author,v?.implementation,v?.upstream].includes(reference)&&sr(reference)?code("CPU 对照使用的作者声明",reference,"reference",null):"";
+    if(active==="author"){
+      const anchor=v?.line||v?.errorLine;
+      const head=r.initialization?`<div class="facts">${esc(problem)}　${btn("查看关联模型 B0162",'data-action="initModel"')}</div>`:(!r.view&&!r.loading||v?.why)?`<div class="issue">${esc(v?badgeStatus(r):r.fam)}　${esc(problem)}</div>`:"";
+      const paths=`<div class="pathline">${esc(r.path)}</div>`;
+      box.innerHTML=head+boundary+info+paths+code(title,r.author,"author",anchor)+
+        (v?.upstream&&v.upstream!==r.author?code("作者关联实现",v.upstream,"upstream",null):"")+
+        (v?.implementation&&v.implementation!==r.author?code(scopes[v.scope]+" · 编译输入",v.implementation,"impl",v?.errorLine):"")+extraRef;
+      return true;
+    }
+    if(active==="evidence"){
+      const ev=v?{entry:v.name,implementation:v.target_entry,kwargs:v.kwargs,tuple_paths:v.tuple_paths,forward_kwargs:v.forward_kwargs,deferred_args:v.deferred_args,host_cast:v.host_cast,host_validation:v.host_validation,storage:v.storage,constants:v.constants,resources:v.resources,inputs:v.inputs,shape_scope:v.shape,adaptation:v.adaptation,source_framework:v.source_framework,target_framework:v.target_framework,host_scope:v.host}:null;
+      const describe=v?`<div class="facts"><span>${esc(scopes[v.scope])} · ${esc(badgeStatus(r))}</span><span>${esc(v.evidence||"")}</span></div>`:info;
+      const msg=v?.why?`<div class="issue">${esc(v.why)}</div>`:"";
+      const proof=r.initialization?sourcePanel("作者初始化核对",pretty(r.initialization),"result",r.initialization.evidence):
+        v?.numpy?sourcePanel("NumPy 特征组件",pretty(v.numpy),"result","以合成输入逐值核对作者特征。无预测头、梯度或一步更新。"):
+        v?.cross?sourcePanel("跨框架 CPU 对照",pretty(v.cross),"result","原始 Flax 初始化逐项拷贝到生成的 PyTorch。按容差验收。"):
+        v?.result?sourcePanel("CPU 单步记录",pretty(v.result),"result",v.state==="flat"?"参数量为零，只核对输出、适用梯度和评估。":"合成输入 · 输出、适用梯度、一步 SGD 和评估。未运行任务评分。"):
+        r.missing?sourcePanel("依赖与原稿位置",pretty(r.missing)):"";
+      const hashes={taskCommit:INDEX.revision,author:r.author,record:r.binding,implementation:v?.implementation,selector:v?.slice_sha256,reference:v?.referenceSHA,receipt:v?.pin,shared_receipt:v?.reused,document:v?.docSHA,candidate:v?.codeSHA,configuration:v?.callSHA,view:v?.binding,host:v?.pin?hc.sha256:undefined};
+      const categories={both:"树缺信息或绑定，后端也不支持原形式",incomplete:"缺字段、接线或绑定",backend:"后端拒绝原有形式",open_slot:"入口槽位未绑定",identity:"生成了直通候选",generated_with_gap:"生成成功但有信息缺口",generated_unverified:"只生成过，未证实等价",generated_needs_review:"仍需复核"};
+      box.innerHTML=describe+boundary+msg+proof+(ev?sourcePanel("入口与输入",pretty(ev),"","输入仅列形状与类型。具体生成种子和绑定见复验包。"):"")+
+        (r.old?sourcePanel("旧版诊断 · "+(categories[r.old.category]||r.old.category),pretty(r.old)):"")+
+        sourcePanel("文件与记录指纹",pretty(hashes));
+      return true;
+    }
+    if(r.archive)return false;
+    if(active==="motifs")return false;
+    if(r.loading||r.loadError){
+      box.innerHTML=`<div class="panel-card note">${r.loadError?esc(r.loadError)+" "+btn("重试",'data-idx="'+v.index+'"'):"正在校验并打开配置…"}</div>`;return true;
+    }
+    if(active==="python"){
+      box.innerHTML=(v.why?`<div class="issue">${esc(v.why)}</div>`:"")+sourcePanel("candidate.py · "+badgeStatus(r),r.py,"python","SHA-256  "+v.codeSHA);
+      return true;
+    }
+    if(["trainer","val"].includes(active)){
+      const key=active+".py";
+      box.innerHTML=`<div class="facts"><span>固定 CPU 对拍宿主${v.host_validation==="gradient"?" · 验证时保留梯度":""}</span><span>${esc(scopes[v.scope])} · 合成输入 · 该文件用于核对生成代码，原题训练和评分另计。</span></div>`+
+        sourcePanel(key,hc.files[key],active,"SHA-256  "+hc.hashes[key],(_,line)=>/from \.candidate import|return Candidate\(|\bmodel\(\*|loss\.backward\(|after = evaluate\(/.test(line))+
+        (v.result?sourcePanel("本次记录",pretty(v.result),"result"):"");
+      return true;
+    }
+    return false;
+  }
+
+  function selectFull(base,idx,keep=false,archive=false){
+    const serial=++generation;
+    if(!archive&&base?.key){
+      try{history.replaceState(null,"","#"+base.key+(base.vs[idx]?"-"+idx:""));}catch(_){}
+    }
+    const v=base.vs[idx];
+    state.activeId=base.id;
+    state.selectedNodeId="root";state.collapsedIds.clear();state.expandedMotifNodes.clear();state.useMotifView=true;
+    state.tokenSession=false;state.tokenPage=0;state.showL4=false;state.hideAllParams=false;$("tabContent").scrollTop=0;
+    const old=base.archiveRow;
+    selected=archive?{...base,...old,choice:v,name:base.name+" · 旧归档",archive:true,archiveRow:old,full:true,path:base.path,old:base.old,domain:base.domain,fam:base.fam,role:base.role,entry:base.entry}:
+       {...base,active:[],motifs:{},choice:v,status:v?.state==="exact"?"executable":"source",loading:Boolean(v?.blob)};
+    const r=selected;
+    if(!keep||["context","motifs"].includes(state.activeTab)||["trainer","val"].includes(state.activeTab)&&(!v?.pin||archive))state.activeTab="diagram";
+    if(!archive&&!v?.blob&&state.activeTab!=="evidence")state.activeTab="author";
+    if(archive&&["author","evidence"].includes(state.activeTab))state.activeTab="diagram";
+    if(archive||!v?.blob)return;
+    loadView(v).then(g=>{
+      if(serial!==generation)return;
+      r.view=makeView(g,v.labels);r.py=g.code;r.loading=false;
+      if(!r.view.nodes.length)throw new Error("缺少决策节点。");
+
+      renderAll();
+    }).catch(e=>{
+      if(serial!==generation)return;
+      r.loading=false;r.loadError=e.message;r.view=null;
+      renderAll();
+    });
+  }
+
+  document.addEventListener("keydown",ev=>{
+    if(ev.target?.id!=="variantNumber"||ev.key!=="Enter")return;
+    ev.preventDefault();
+    const base=allSource.find(r=>r.id===state.activeId);
+    if(!base||!ev.target.reportValidity())return;
+    const index=ev.target.valueAsNumber-1;
+    if(Number.isInteger(index)&&base.vs[index]){selectFull(base,index,true);renderAll();}
+  });
+  document.addEventListener("click",ev=>{
+    if(!ev.target.closest('[data-action="initModel"]'))return;
+    const linked=allSource.find(r=>r.id===current()?.initialization?.id);
+    if(!linked)return;
+    state.domainFilter="model";state.proof="";state.searchQuery="B0162";$("searchInput").value=state.searchQuery;
+    state.motifFilter=null;selectFull(linked,linked.preferred);renderAll();
+  });
+  function initFull(index){
+    INDEX=index;
+    const ids=Object.keys(index.items);
+    if(ids.length!==1197||DATA.records.length!==ids.length||index.version!==3||index.revision!==release.taskCommit)throw new Error("全量清单或版本不匹配。");
+    files=new Map(DATA.records.map(r=>[r.id,r]));
+    const ordered=["B0557","B0230","B0414","B0151","B0590","B1091","B0180","B0066","B1120"];
+    const rank=r=>ordered.includes(r.key)?ordered.indexOf(r.key):50;
+    allSource=Object.values(index.items).map(item=>{
+      const old=files.get(item.id);
+      if(!old||!Object.hasOwn(INDEX.sources,item.author))throw new Error("找不到作者原件。");
+      const lookup=[item.id,item.name,item.path,item.task,item.search,item.fam,item.domain,item.entry,...item.vs.map(v=>v.label),...old.active,...old.l3].join(" ").toLowerCase();
+      return {...item,full:true,lookup,active:old.active,motifs:old.motifs,archiveRow:old};
+    }).sort((a,b)=>rank(a)-rank(b)||a.key.localeCompare(b.key));
+    const wanted=location.hash.match(/^#(B\d{4})(?:-(\d+))?$/);
+    const initial=(wanted&&allSource.find(t=>t.key===wanted[1]))||allSource[0];
+    if(groupOf(initial)!=="model")state.domainFilter=groupOf(initial);
+    const n=Number(wanted?.[2]);
+    selectFull(initial,Number.isInteger(n)&&initial.vs[n]?n:initial.preferred);
+    renderAll();
+    $("authGate").hidden=true;
+  }
+
+
+  // Place the compiler's blocks. Each edge retains its original ports and labels.
+  function wiring(blocks,edges) {
+    const W=438, H=35, dy=50, gutter=24;
+    const src=new Map(), incoming=new Map(), pos=new Map(), lanes=[], feeds=new Map();
+    const order=new Map(blocks.map((b,i)=>[b.id,i]));
+    for(const b of blocks){src.set(b.id,b);incoming.set(b.id,new Set());feeds.set(b.id,new Set())}
+    const joins=new Map();
+    for(const e of edges){
+      if(!src.has(e.from)||!src.has(e.to))continue;
+      const key=e.from+">"+e.to+(e.kind==="reuse"?"@":"");
+      if(!joins.has(key))joins.set(key,{...e,labels:new Set()});
+      const link=joins.get(key);
+      if(e.label)link.labels.add(e.label);
+      if(e.kind==="normal")link.kind=e.kind;
+      if(e.kind==="reuse"||order.get(e.from)>=order.get(e.to))continue;
+      incoming.get(e.to).add(e.from);feeds.get(e.from).add(e.to);
+    }
+    const area=blocks.length<2500;
+    let tail=0;
+    for(const b of blocks){
+      const ps=Array.from(incoming.get(b.id),k=>pos.get(k));
+      let row=ps.reduce((y,p)=>Math.max(p.row+1,y),0);
+      let lane=b.hint?.[2]??(ps.length===1?ps[0].lane:null);
+      if(!ps.length&&b.kind!=="io")row=tail;
+      row=Math.max(row,tail-(area?32:2));
+      while((lanes[row]?.length||0)>=2||lanes[row]?.some(x=>x.fixed&&x.lane===lane&&lane!==null))row++;
+      const p={row,lane,fixed:typeof b.hint?.[2]==="number",id:b.id};
+      (lanes[row]??=[]).push(p);pos.set(b.id,p);tail=Math.max(tail,row);
+    }
+    for(let i=blocks.length-1;i>=0;i--){
+      const b=blocks[i],p=pos.get(b.id);
+      if(!p.fixed||feeds.get(b.id).size!==1)continue;
+      const target=pos.get([...feeds.get(b.id)][0]);
+      if(target.row<=p.row+1||target.lane!==null)continue;
+      const last=lanes[target.row-1];
+      if(last.length!==1||last[0].lane!==1-p.lane)continue;
+      lanes[p.row]=lanes[p.row].filter(n=>n!==p);
+      last.push(p);p.row=target.row-1;
+    }
+    for(let row=0;row<lanes.length;row++){
+      const a=lanes[row]||[],paired=a.length===2;
+      const guess=p=>{
+        if(p.fixed)return p.lane;
+        const inds=Array.from(incoming.get(p.id),id=>pos.get(id).lane).filter(x=>x!==null);
+        return inds.length===1?inds[0]:p.lane;
+      };
+      if(paired){
+        const h=guess(a[0]),j=guess(a[1]);
+        a[0].lane=a[0].fixed?h:a[1].fixed?1-j:h??(j===null?0:1-j);
+        a[1].lane=1-a[0].lane;
+      }else if(a.length&&!a[0].fixed){
+        const p=a[0],nxt=[...feeds.get(p.id)].map(k=>pos.get(k));
+        const intoPair=nxt.some(n=>lanes[n.row].length===2||n.fixed);
+        p.lane=intoPair&&incoming.get(p.id).size===1?guess(p):null;
+      }
+      for(const p of a){
+        p.w=p.lane===null?220:181;
+        p.cx=p.lane===null?W/2:p.lane?W-gutter-p.w/2:gutter+p.w/2;
+        p.x=p.cx-p.w/2;p.y=15+row*dy;
+      }
+    }
+    const chosen=state.selectedNodeId;
+    let lines="",cards="",lead=0;
+    for(const e of joins.values()){
+      const a=pos.get(e.from),b=pos.get(e.to);
+      const hot=src.get(a.id).treeId===chosen||src.get(b.id).treeId===chosen;
+      const length=b.row-a.row;
+      const along=length>1&&length<50&&a.lane!==null&&a.lane===b.lane&&
+        lanes.slice(a.row+1,b.row).every(row=>row.every(n=>n.lane!==null&&n.lane!==a.lane));
+      const around=!(length===1||along)||e.kind==="reuse";
+      const tone=e.kind==="reuse"?2:hot?1:around?3:0;
+      const col=["#343431","#0F766E","#473DA3","#AA4B1F"][tone];
+      const why=[...e.labels].join(" · ");
+      let path;
+      if(around){
+        const right=b.lane!==0;
+        const d=right?1:-1,x=right?W-5-(lead%4)*4:5+(lead%4)*4;
+        lead++;
+        const ax=a.cx+a.w/2*d,ay=a.y+H/2,bx=b.cx+b.w/2*d,by=b.y+H/2;
+        // Keep jumps along the gutter. Opposite lanes escape between rows.
+        const cross=a.lane!==null&&a.lane!==b.lane&&b.lane!==null;
+        const first=cross?`M${a.cx} ${a.y+H}v6 H${x}`:`M${ax} ${ay} H${x}`;
+        path=first+` V${by} H${bx-d*2}`;
+      }else{
+        const x=a.cx,y=a.y+H,u=b.cx,v=b.y-1,mid=(v+y)/2;
+        path=`M${x} ${y} C${x} ${mid+2} ${u} ${mid-2} ${u} ${v}`;
+      }
+      lines+=`<path class="wire" data-from="${a.id}" data-to="${b.id}" stroke="${col}" opacity="${hot?1:around?.62:1}" stroke-width="${hot?2.1:1.25}" d="${path}" marker-end="url(#cap${tone})" ${around?'stroke-dasharray="4 3"':''}><title>${esc([src.get(a.id).title,"→",src.get(b.id).title,why].join(" "))}</title></path>`;
+    }
+    const defs=["#343431","#0F766E","#473DA3","#AA4B1F"].map((c,i)=>`<marker id="cap${i}" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="${c}"/></marker>`).join("");
+    for(const b of blocks){
+      const p=pos.get(b.id),picked=b.treeId===chosen,io=b.kind==="io",fold=b.kind==="motif";
+      const label=b.hint?.[0]||b.title, sub=b.hint?.[1]||b.sub||"";
+      const [bg,ink,stroke,second]=io||picked?["#19191C","#FCFAF4",picked?"#007C75":"#19191C","#E5E2D9"]:
+        fold?["#F6F4FF","#462A8C","#7454C9","#625881"]:
+        b.kind==="l2"?["#F1FBF7","#0D766E","#0D776F","#406963"]:
+        b.kind==="reuse"?["#EEF2FF","#39328C","#4F46A9","#535183"]:["#FFF","#19191C","#343431","#57574F"];
+      const avail=Math.floor((p.w-(fold?31:16))/6.8);
+      cards+=`<g class="tree-node-g" data-node-id="${esc(b.treeId)}" data-block="${b.id}" tabindex="0" role="button" transform="translate(${p.x},${p.y})" style="cursor:pointer"><title>${esc([label,b.title,b.sub].filter(Boolean).join(" · "))}</title>
+      <rect width="${p.w}" height="${H}" rx="6" fill="${bg}" stroke="${stroke}" stroke-width="${picked?2.2:fold?1.4:1.15}"/>
+      <text x="9" y="14.8" font-size="11.6" font-weight="650" fill="${ink}">${esc(textFit(label,avail))}</text>
+      <text x="9" y="28.1" font-size="10.1" fill="${second}">${esc(textFit(sub,Math.floor((p.w-15)/6.2)))}</text>
+      ${fold?`<text data-toggle-motif="${b.treeId}" x="${p.w-18}" y="16" font-weight="700" font-size="14" fill="${ink}">+</text>`:""}</g>`;
+    }
+    return `<svg class="wiring" style="display:block;margin:0 auto;width:${Math.round((blocks.length>10?396:W)*state.zoom)}px;${state.zoom<=1?"max-width:100%;":""}height:auto" viewBox="0 0 ${W} ${lanes.length*dy+14}" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs><g fill="none">${lines}</g><g font-family="ui-monospace,monospace">${cards}</g></svg>`;
+  }
+
   function renderHeader(r){
-    $("summary").textContent=`AGY Paper · ${DATA.meta.library.total} 个 Motif · ${DATA.records.length.toLocaleString()} 份归档`;
+    $("summary").textContent=`AGY Paper · ${DATA.records.length.toLocaleString()} 份作者源码 · ${DATA.meta.library.total} 个 Motif`;
+    $("variantStrip").hidden=!r.full;
+    if(r.full){fullHeader(r);return;}
     $("recTitle").textContent=showName(r);
     $("recDesc").textContent=r.path;
     $("recBadges").innerHTML=badge(evidenceLabel(r),r.status==="executable"?"tag-ok":"tag-l1")+
@@ -671,12 +1025,14 @@ a{color:var(--l2)}
   }
   function currentSymbols(r){return sessionFor(r)&&state.tokenSession?sessionFor(r):graph(r).symbols;}
   function renderTokens(r){
-    const set=currentSymbols(r);
+    const set=currentSymbols(r),span=280,count=Math.ceil(set.rows.length/span);
+    const page=Math.max(0,Math.min(count-1,state.tokenPage));
+    const pager=count<=1?"":(page?btn("上一页",'data-page="'+(page-1)+'"'):"")+`<span>${page+1} / ${count}</span>`+(page+1<count?btn("下一页",'data-page="'+(page+1)+'"'):"");
     function token(v){return `<span class="token ${v==="←"?"pop":v==="↵"?"eol":v.endsWith("→")?"open":""}">${esc(v)}</span>`;}
-    return `<div class="panel-card"><div class="panel-head"><div class="toolbar">${set.count.toLocaleString()} 个协议符号
+    return `<div class="panel-card"><div class="panel-head"><div class="toolbar">${set.count.toLocaleString()} 个协议符号 ${pager}
       ${sessionFor(r)?btn("当前源码",'data-stream="0"',!state.tokenSession)+btn("两次试验 · 共用 Context",'data-stream="1"',state.tokenSession):""}</div>${copyBtn("tokens","复制序列")}</div>
-      <div class="panel-legend">左列是起始下标。↵ 占一个符号，缩进和屏幕换行不计。← 紧接末值。${sessionFor(r)&&state.tokenSession?"共享定义只编码一次。":"这里显示当前源码，定义由 Context 引入。"}</div>
-      <div class="tokens">${set.rows.map(line=>{
+      <div class="panel-legend">左列是起始下标。↵ 占一个符号，缩进和屏幕换行不计。← 紧接末值。${sessionFor(r)&&state.tokenSession?"共享定义只编码一次。":"复制序列包含全部符号。"}</div>
+      <div class="tokens">${set.rows.slice(page*span,(page+1)*span).map(line=>{
         const cut=line.suffix??line.tokens.length;
         return `<div class="token-row"><i>${line.start}</i><span style="width:${line.indent*13}px"></span>${line.tokens.slice(0,cut).map(token).join("")}<span class="tight">${line.tokens.slice(cut).map(token).join("")}</span></div>`;
       }).join("")}</div></div>`;
@@ -723,26 +1079,27 @@ a{color:var(--l2)}
     return {html:'<div class="source-delta">'+cols.join("")+'</div>',changed};
   }
   function renderTabBody(r,c){
+    if(r.full&&detailPanel(r,$("tabContent")))return;
     const v=c.view;
     const host=r.trial;
     const sel=c.treeNodes.find(n=>n.id===state.selectedNodeId)||c.treeNodes[0];
     const box=$("tabContent");
-    const inRange=i=>i>=sel.lines[0]&&i<=sel.lines[1];
+    const inRange=i=>i>=sel.lines[0]&&i<=sel.lines[1]||sel.stateLines&&i>=sel.stateLines[0]&&i<=sel.stateLines[1];
     const delta=["diagram","json"].includes(state.activeTab)?sourceChanges(r,v,sel):null;
-    $("tabStatus").innerHTML=variants(r);
+    $("tabStatus").innerHTML=r.full?"":variants(r);
     if(state.activeTab==="diagram"){
       const lines=v.source.split("\n");
       const [lo,hi]=sel.lines;
       box.innerHTML=`<div class="split-grid diagram-area">
        <div class="panel-card"><div class="panel-head"><span>决策树</span><div class="toolbar">${switcher(r)}${copyBtn("mermaid","复制 Mermaid")}</div></div>
        <div class="svg-stage" id="decision">${renderTreeSvg(c.treeNodes)}</div></div>
-       <div class="panel-card"><div class="panel-head"><span>拓扑流</span><span class="mini">${r.verification?esc(r.verification.input.join("×")+" → "+r.verification.output.join("×")):r.imported?esc("输入 "+r.imported.shape.join("×")):"展开结构"}</span></div>
-       <div class="svg-stage" id="topology">${renderCircuitSvg(c.flowBlocks,c.flowFrames,c.flowEdges)}</div></div></div>
+       <div class="panel-card"><div class="panel-head"><span>拓扑流</span><span class="mini">${r.verification?esc(r.verification.input.join("×")+" → "+r.verification.output.join("×")):r.imported?esc("输入 "+r.imported.shape.join("×")):r.choice?.result&&!r.archive?esc(r.choice.inputs.map(z=>(z.shape||[]).join("×")).join(" + ")+" → "+r.choice.result.out.map(z=>z.join("×")).join(", ")):"展开结构"}</span></div>
+       <div class="svg-stage" id="topology">${r.full&&!r.archive?wiring(c.flowBlocks,c.flowEdges):renderCircuitSvg(c.flowBlocks,c.flowFrames,c.flowEdges)}</div></div></div>
        <div class="inspector-bar"><div class="panel-head"><div class="toolbar">${badge(sel.badge,sel.level===5?"tag-motif":"tag-l2")}<strong>${esc(sel.title)}</strong>
        <span class="muted">${sel.scope.length?"调用处 · ":""}第 ${lo}${lo===hi?"":"–"+hi} 行</span>
-       ${sel.motifKey?btn(sel.isExpandedMotif?"合起":"拆一层",`data-toggle-motif="${esc(sel.motifKey)}"`):""}</div>
+       ${sel.motifKey?btn(sel.isExpandedMotif?"合起":sel.groupKind?"展开":"拆一层",`data-toggle-motif="${esc(sel.motifKey)}"`):""}</div>
        <div class="toolbar">${diffLabel(r)?badge(diffLabel(r),"tag-l3"):""}${btn("定位 JSON",'data-go="json"')}${copyBtn("json","复制源码")}</div></div>
-       ${delta.html||sourceHTML(lines.slice(lo-1,hi).join("\n"),delta.changed,lo-1)}</div>`;
+       ${sel.stateLines?sourceHTML(lines.slice(sel.stateLines[0]-1,sel.stateLines[1]).join("\n"),()=>true,sel.stateLines[0]-1):""}${delta.html||sourceHTML(lines.slice(lo-1,Math.min(hi,lo+79)).join("\n"),delta.changed,lo-1)}${hi-lo>=80?'<div class="foot">节选前 80 行，点「定位 JSON」查看全部。</div>':""}</div>`;
     }else if(state.activeTab==="json"){
       box.innerHTML=`<div class="toolbar" style="margin-bottom:8px">${switcher(r)}${diffLabel(r)?badge(diffLabel(r),"tag-l3"):""}</div>`+
         delta.html+sourcePanel("CFG 2.0",v.source,"json","SHA-256  "+v.source_sha256,i=>sel.id!=="root"?inRange(i):delta.changed(i))+
@@ -775,6 +1132,14 @@ a{color:var(--l2)}
   }
 
   function pickRow(id,keep=false){
+    const base=allSource.find(t=>t.id===id);
+    if(base){
+      const q=state.searchQuery.trim().toLowerCase();
+      const idx=q?base.vs.findIndex(v=>v.label.toLowerCase().includes(q)):-1;
+      return selectFull(base,idx===-1?base.preferred:idx,keep,Boolean(state.motifFilter));
+    }
+    generation++;selected=null;state.tokenPage=0;
+    if(["author","evidence"].includes(state.activeTab))state.activeTab="diagram";
     state.activeId=id;
     state.selectedNodeId="root";state.collapsedIds.clear();state.expandedMotifNodes.clear();state.useMotifView=true;
     const r=getActiveRecord();
@@ -792,15 +1157,19 @@ a{color:var(--l2)}
     if(!state.activeId)pickRow(DATA.trials[0].id);
     const r=getActiveRecord();
     renderSidebar();renderHeader(r);
+    $("tabStatus").innerHTML="";
+    for(const id of ["btnToggleL4","btnZoomOut","btnZoomIn","zoomLabel"])$(id).hidden=state.activeTab!=="diagram";
+    if(r.full&&!r.archive&&!r.view&&!r.loading&&["trainer","val"].includes(state.activeTab))state.activeTab="diagram";
     document.querySelectorAll("#tabsList .tab-btn").forEach(b=>{
       const id=b.getAttribute("data-tab");
       b.classList.toggle("active",id===state.activeTab);
-      b.hidden=["trainer","val"].includes(id)&&!hasHost(r);
+      b.hidden=["trainer","val"].includes(id)&&!hasHost(r)||["author","evidence"].includes(id)&&!r.full||
+        id==="context"&&r.full&&!r.archive||["diagram","json","python","tokens"].includes(id)&&r.full&&!r.archive&&!r.choice?.blob;
     });
     $("btnToggleL4").classList.toggle("active",state.showL4);
     $("zoomLabel").textContent=Math.round(state.zoom*100)+"%";
     const old=[$("decision"),$("topology")].map(el=>el&&[el.scrollTop,el.scrollLeft]);
-    renderTabBody(r,layoutRecord(r));
+    renderTabBody(r,r.view?layoutRecord(r):{view:null,treeNodes:[]});
     if(state.activeTab==="diagram"){
       [$("decision"),$("topology")].forEach((el,i)=>{if(el&&old[i]){el.scrollTop=old[i][0];el.scrollLeft=old[i][1];}});
     }
@@ -826,10 +1195,10 @@ a{color:var(--l2)}
     if(pan&&ev.pointerId===pan.id){pan.box.classList.remove("panning");pan=null;}
   });
   function reset(){
-    state.domainFilter="all";state.searchQuery=$("searchInput").value="";state.pageLimit=120;state.motifFilter="";
+    state.area=state.proof="";state.domainFilter="all";state.searchQuery=$("searchInput").value="";state.pageLimit=120;state.motifFilter="";
   }
   function dom(id){
-    state.domainFilter=id;state.pageLimit=120;state.motifFilter="";renderSidebar();
+    state.domainFilter=id;state.area=state.proof="";state.pageLimit=120;state.motifFilter="";renderSidebar();
     $("challengeList").scrollTop=0;
   }
   document.addEventListener("input",ev=>{
@@ -837,7 +1206,12 @@ a{color:var(--l2)}
     if(ev.target.id==="librarySearch"){state.libraryQuery=ev.target.value;showLibrary(getActiveRecord());}
   });
   document.addEventListener("change",ev=>{
-    if(ev.target.id==="archiveDomain")dom(ev.target.value);
+    const t=ev.target;
+    if(t.id==="chooseVariant"){selectFull(allSource.find(v=>v.id===state.activeId),Number(t.value),true);renderAll();return;}
+    if(t.id==="archiveDomain"||t.id==="proofFilter"){
+      state[t.id==="archiveDomain"?"area":"proof"]=t.value;state.pageLimit=120;
+      renderSidebar();$("challengeList").scrollTop=0;
+    }
   });
   document.addEventListener("keydown",ev=>{
     if(ev.key==="Enter"&&ev.target.matches(".tree-node-g"))ev.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));
@@ -850,14 +1224,21 @@ a{color:var(--l2)}
     if(!b)return;
     const r=getActiveRecord(),v=graph(r),d=b.dataset;
     if(d.copy){
-      const text=({json:()=>v.source,mermaid:()=>v.mermaid,python:()=>r.py,generated:()=>r.generated,trainer:()=>r.trial.trainer,val:()=>r.trial.val,
+      const text=({author:()=>INDEX.sources[r.author],impl:()=>INDEX.sources[r.choice.implementation],upstream:()=>INDEX.sources[r.choice.upstream],
+        reference:()=>INDEX.sources[r.choice.referenceSHA],result:()=>pretty(r.initialization||r.choice?.numpy||r.choice?.cross||r.choice?.result),json:()=>v.source,mermaid:()=>v.mermaid,python:()=>r.py,generated:()=>r.generated,trainer:()=>r.full?(r.choice?.host_validation==="gradient"?INDEX.gradHost:INDEX.host).files["trainer.py"]:r.trial.trainer,val:()=>r.full?(r.choice?.host_validation==="gradient"?INDEX.gradHost:INDEX.host).files["val.py"]:r.trial.val,
         ctx:()=>pretty(r.context),defs:()=>pretty(definitions(r)),original:()=>r.original,fixed:()=>r.fixedInterface,normalized:()=>pretty(r.normalized),manifest:()=>pretty(pickManifest()),
         tokens:()=>JSON.stringify(currentSymbols(r).rows.flatMap(l=>l.tokens))})[d.copy];
       if(text)copyText(text(),d.copy);
       return;
     }
     if(d.dom){dom(d.dom);return;}
-    if(d.recid)pickRow(d.recid,true);
+    if(d.idx!==undefined||d.action==="archive"){
+      const base=allSource.find(t=>t.id===r.id);
+      selectFull(base,d.idx===undefined?r.choice?.index:Number(d.idx),d.idx!==undefined,d.action==="archive"&&!r.archive);
+    }
+    else if(d.action==="widen"){dom("all");return;}
+    else if(d.page!==undefined){state.tokenPage=Number(d.page);$("tabContent").scrollTop=0;}
+    else if(d.recid)pickRow(d.recid,true);
     else if(d.tab||d.go){state.activeTab=d.tab||d.go;$("tabContent").scrollTop=0;}
     else if(d.view){state.useMotifView=d.view==="1";state.selectedNodeId="root";state.collapsedIds.clear();}
     else if(d.stream)state.tokenSession=d.stream==="1";
@@ -876,6 +1257,7 @@ a{color:var(--l2)}
     }else if(d.example||d.hit){
       reset();
       if(d.hit)state.motifFilter=d.hit;
+      if(d.example)state.domainFilter="examples";
       const chosen=d.example||DATA.records.find(x=>x.motifs[d.hit]).id;
       pickRow(chosen);$("challengeList").scrollTop=0;
     }else if(d.group||d.label!==undefined||d.pick||["choose","empty"].includes(d.action)){
@@ -902,7 +1284,7 @@ a{color:var(--l2)}
       const n=document.querySelector('#decision [data-node-id="'+state.selectedNodeId+'"]');
       if(n)n.scrollIntoView({block:"nearest",inline:"nearest"});
     }
-    if(d.recid||d.hit||d.example){
+    if(d.recid||d.hit||d.example||d.idx!==undefined){
       for(const id of ["decision","topology"]){const elem=$(id);if(elem){elem.scrollTop=0;elem.scrollLeft=0;}}
       if(d.hit||d.example)document.querySelector(".ch-card.active")?.scrollIntoView({block:"nearest"});
     }
@@ -919,53 +1301,66 @@ a{color:var(--l2)}
     if(payload.meta.exportVersion!==2||payload.meta.library.total!==payload.motifReport.per_motif_stats.length||payload.examples.length!==payload.meta.library.cpu||!payload.trials.length)throw new Error("工作台与数据版本不一致，请刷新。");
     return payload;
   }
-  async function unlockWithGitHubToken() {
-    const repo = "MetaCircleAI/cfg-baselines-1197";
-    const input = document.getElementById("ghTokenInput");
-    const tok = input.value.trim();
-    const err = document.getElementById("authErrorMsg");
-    const btn = document.getElementById("btnAuthUnlock");
-    if (btn.disabled || DATA) return;
-    if (!tok) { err.textContent="请输入 GitHub 只读令牌"; err.hidden=false; return; }
-    input.value="";
-    btn.disabled=true; err.hidden=true;
-    btn.textContent="正在验证仓库权限…";
-    try {
-      const get = async (path,raw=false) => {
+  function decode64(id){
+    const el=document.getElementById(id);
+    if(!el)throw new Error("缺少工作台资源 "+id);
+    const b=atob(el.textContent);
+    const data=new Uint8Array(b.length);
+    for(let i=0;i<b.length;i++)data[i]=b.charCodeAt(i);
+    return data;
+  }
+  async function loadRelease(m,read,local=false) {
+    if(!m||m.version!==3||!/^[a-f0-9]{40}$/.test(m.taskCommit)||m.partial&&!local)throw new Error("未找到完整数据。");
+    release=m;
+    partRead=read;
+    const [legacy,index]=await Promise.all([
+      read("workbench.json.gz").then(data=>unpack(data,m.legacy)),
+      read("index.json.gz").then(data=>unpack(data,m.indexSha256))
+    ]);
+    DATA=validate(legacy);initFull(index);
+  }
+  async function unlockWithGitHubToken(){
+    const repo="MetaCircleAI/cfg-baselines-1197";
+    const input=$("ghTokenInput"),tok=input.value.trim();
+    const err=$("authErrorMsg"),button=$("btnAuthUnlock");
+    if(button.disabled||DATA)return;
+    if(!tok){err.textContent="请输入 GitHub 只读令牌";err.hidden=false;return;}
+    input.value="";button.disabled=true;err.hidden=true;
+    button.textContent="正在验证仓库权限…";
+    try{
+      const get=async(path,raw=false)=>{
         const r=await fetch("https://api.github.com/repos/"+repo+path,{headers:{Authorization:"Bearer "+tok,Accept:raw?"application/vnd.github.raw":"application/vnd.github+json"},cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer"});
-        if(!r.ok) throw new Error("读取私有仓库失败（HTTP "+r.status+"），请确认 Contents 只读权限。");
+        if(!r.ok)throw new Error("读取私有仓库失败（HTTP "+r.status+"），请核对 Contents 只读权限。");
         return r;
       };
       const info=await (await get("")).json();
-      if(!info.private || info.full_name.toLowerCase()!==repo.toLowerCase()) throw new Error("数据仓库身份不符");
-      btn.textContent="正在加载 CFG 2.0…";
-      const base="/contents/dataset/cfg20/";
-      const manifest=await (await get(base+"manifest.json",true)).json();
-      const raw=await (await get(base+"workbench.json.gz",true)).arrayBuffer();
-      const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",raw))).map(b=>b.toString(16).padStart(2,"0")).join("");
-      if(hash!==manifest.sha256["workbench.json.gz"]) throw new Error("数据版本发生变化，请重新加载。");
-      const decoded=new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"));
-      const payload=await new Response(decoded).json();
-      if(payload.meta.schema!=="cfg/2.0" || manifest.taskCommit!==payload.meta.taskCommit ||
-         !/^[a-f0-9]{40}$/.test(payload.meta.taskCommit) || payload.records.length!==payload.meta.audit.counts.roundtrip)
-        throw new Error("CFG 版本或数量校验失败");
-      DATA=validate(payload);
-      renderAll();
-      document.getElementById("authGate").hidden=true;
-    } catch (ex) {
-      DATA=null;err.textContent=ex.message;err.hidden=false;
-    } finally {
-      btn.textContent="验证权限并打开工作台";btn.disabled=false;
-    }
+      if(!info.private||info.full_name.toLowerCase()!==repo.toLowerCase()||info.default_branch!=="main")throw new Error("数据仓库身份不符");
+      const rev=(await (await get("/commits/main")).json()).sha;
+      if(!/^[a-f0-9]{40}$/.test(rev))throw new Error("私有仓库版本异常。");
+      button.textContent="正在加载工作台…";
+      const download=async(name)=>{
+        if(!/^(?:manifest\.json|index\.json\.gz|workbench\.json\.gz|part-\d{3}\.bin)$/.test(name))throw new Error("未知文件");
+        const dir=name==="workbench.json.gz"?"cfg20":"cfg20-full";
+        return get("/contents/dataset/"+dir+"/"+name+"?ref="+rev,true);
+      };
+      const m=await (await download("manifest.json")).json();
+      await loadRelease(m,async name=>(await download(name)).arrayBuffer());
+    }catch(ex){
+      DATA=null;cache.clear();err.textContent=ex.message;err.hidden=false;
+    }finally{button.textContent="验证权限并打开工作台";button.disabled=false;}
   }
-  document.getElementById("ghTokenInput").addEventListener("keydown",ev=>{if(ev.key==="Enter")unlockWithGitHubToken();});
-
-  document.getElementById("btnAuthUnlock").addEventListener("click", unlockWithGitHubToken);
-
-  if (!DATA) {
-    document.getElementById("authGate").hidden = false;
-  } else {
-    renderAll();
+  const offline=$("release");
+  if(offline){
+    $("authGate").hidden=true;
+    const manifest=JSON.parse(new TextDecoder().decode(decode64("release")));
+    loadRelease(manifest,async name=>decode64(name),true).catch(err=>{
+      $("recTitle").textContent="加载失败";
+      $("tabContent").textContent=err.message;
+    });
+  }else{
+    $("ghTokenInput").addEventListener("keydown",ev=>{if(ev.key==="Enter")unlockWithGitHubToken();});
+    $("btnAuthUnlock").addEventListener("click",unlockWithGitHubToken);
+    $("authGate").hidden=false;
   }
 })();
 </script>
