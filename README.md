@@ -7,3 +7,5 @@ This public repository contains only the viewer. It reads the authorized private
 Browse complete models, components, factories or supporting files. The author view keeps source, graph, generated Python, token order and CPU evidence together for the selected configuration. Training comparisons, feature checks, cross-framework tolerance results and unavailable dependencies have distinct labels. Archived examples remain available. No model code runs in the browser.
 
 The grammar is maintained under grammars/cfg20 in MetaCircleAI/task-infra.
+
+The left pane displays the compiler's decision tree. L2 opens required structural slots and L3 calls carry only parameters. Open an implementation to inspect its internal graph. The execution pane retains the original edges. The token view uses the stored protocol rows, with no line separator following a closing pop. Visual wrapping and indentation do not consume symbols.
