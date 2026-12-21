@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jLTMdF6IS70Cu3nhBpAZ1vsSfqRL5JBewOD/itR4BA4='; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LbLAYky6GZLPopOvLb8xwqaAgCbVP+0I6BrdDJERiUA='; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CFG 2.0 · AGY Paper 工作台</title>
 <style>
@@ -743,23 +743,54 @@ a{color:var(--l2)}
     if(await sha(bytes)!==expected)throw new Error("文件指纹不符，请重新加载。");
     return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
   }
-  const cache=new Map();
-  async function loadView(v){
-    const [index,off,size,h]=v.blob, name="part-"+String(index).padStart(3,"0")+".bin";
-    const p=release.parts[name];
-    if(!p||!Number.isInteger(off)||off<0||!(size>0)||off+size>p.bytes)throw new Error("当前配置缺少数据索引。");
-    if(!cache.has(name)){
-      const promise=(async()=>{
-        const data=new Uint8Array(await partRead(name));
-        if(data.length!==p.bytes||await sha(data)!==p.sha256)throw new Error("配置分片与清单不一致。");
-        return data;
-      })();
-      if(cache.size>=4)cache.delete(cache.keys().next().value);
-      cache.set(name,promise);
-      promise.catch(()=>cache.delete(name));
+  // The private catalogue contains the full search table and an exact first
+  // record. Other records and graph slices keep the original compiler hashes.
+  const startHash="ce55e08875057ccc2a5ed3499cee1847e67b54cd93869e6d82edfa3c687719ba";
+  let quick=null, pending=null, examplesLoaded=false;
+  const pageCache=new Map(), transfers=new Map(), cache=new Map();
+  function remember(map,k,v,cap){
+    map.delete(k);map.set(k,v);
+    if(map.size>cap)map.delete(map.keys().next().value);
+    return v;
+  }
+  function packet(name){
+    const expected=quick.packages[name];
+    if(!expected)return Promise.reject(new Error("在清单中找不到这份记录。"));
+    if(pageCache.has(name))return Promise.resolve(remember(pageCache,name,pageCache.get(name),8));
+    if(!transfers.has(name)){
+      const result=partRead(name).then(bytes=>unpack(bytes,expected))
+        .then(data=>remember(pageCache,name,data,8))
+        .finally(()=>transfers.delete(name));
+      transfers.set(name,result);
     }
-    const bytes=await cache.get(name);
-    const g=await unpack(bytes.slice(off,off+size),h);
+    return transfers.get(name);
+  }
+  const partName=i=>"part-"+String(i).padStart(3,"0")+".bin";
+  function shard(name){
+    if(cache.has(name))return remember(cache,name,cache.get(name),4);
+    const info=release.parts[name];
+    const p=partRead(name).then(async bytes=>{
+      const data=new Uint8Array(bytes);
+      if(!info||data.length!==info.bytes||await sha(data)!==info.sha256)
+        throw new Error("配置分片与清单不一致。");
+      return data;
+    });
+    remember(cache,name,p,4);
+    p.catch(()=>{if(cache.get(name)===p)cache.delete(name);});
+    return p;
+  }
+  function asBytes(text){
+    const data=atob(text), b=new Uint8Array(data.length);
+    for(let i=0;i<b.length;i++)b[i]=data.charCodeAt(i);
+    return b;
+  }
+  async function loadView(v,inline){
+    const [number,off,size,h]=v.blob,name=partName(number),p=release.parts[name];
+    if(!p||!Number.isInteger(off)||off<0||!Number.isInteger(size)||size<1||off+size>p.bytes)
+      throw new Error("当前配置缺少数据索引。");
+    const bytes=inline?.[h]?asBytes(inline[h]):(await shard(name)).subarray(off,off+size);
+    if(bytes.length!==size)throw new Error("配置长度与清单不一致。");
+    const g=await unpack(bytes,h);
     const enc=new TextEncoder();
     if(await sha(enc.encode(g.code))!==v.codeSHA||await sha(enc.encode(g.source))!==g.source_sha256)
       throw new Error("源码与候选指纹不一致。");
@@ -769,6 +800,81 @@ a{color:var(--l2)}
          await sha(enc.encode(alt.source))!==alt.map.compact_sha256)throw new Error("简写与原稿指纹不符。");
     }
     return g;
+  }
+  function pendingScreen(){
+    const {id,name,error}=pending;
+    $("recTitle").textContent=name;
+    $("recDesc").textContent=error?"加载失败":"正在读取所选配置…";
+    $("recBadges").replaceChildren();
+    $("variantStrip").hidden=true;
+    $("variantStrip").replaceChildren();
+    $("tabStatus").textContent="";
+    $("tabsList").querySelectorAll(".tab-btn").forEach(el=>el.hidden=true);
+    $("tabContent").innerHTML='<div class="panel-card note" role="status">'+
+      (error?esc(error)+" "+btn("重试",'data-action="retry"'):"正在读取并校验 "+esc(id.split("_")[0])+"…")+"</div>";
+    renderSidebar();
+  }
+  function waitForRecord(card,request,open){
+    const token=++generation;
+    const job={id:card.id,name:card.name||card.id,retry:()=>waitForRecord(card,request,open)};
+    pending=job;
+    state.activeId=card.id;
+    pendingScreen();
+    request().then(data=>{
+      if(token!==generation||pending!==job)return;
+      pending=null;
+      open(data);
+      renderAll();
+    }).catch(error=>{
+      if(token!==generation)return;
+      job.error=error.message;pending=job;pendingScreen();
+    });
+  }
+  function bindRecord(card,bundle){
+    if(!bundle||bundle.entry.id!==card.id||bundle.entry.key!==card.key||
+       bundle.entry.vs.length!==card.vs.length||bundle.archive.id!==card.id||
+       !Object.hasOwn(bundle.sources,bundle.entry.author))throw new Error("作者记录与目录不符。");
+    const old=bundle.archive;
+    INDEX.sources={...bundle.sources};
+    return {...bundle.entry,full:true,active:old.active,motifs:old.motifs,archiveRow:old,bundle};
+  }
+  function sourceFiles(r,box){
+    const v=r.choice;
+    const missing=[r.author,v?.implementation,v?.upstream,v?.referenceSHA]
+      .filter(h=>h&&!Object.hasOwn(INDEX.sources,h));
+    if(!missing.length)return false;
+    const groups=[...new Set(missing.map(h=>r.bundle?.additional[h]))];
+    box.innerHTML='<div class="panel-card note" role="status">'+(r.sourceError?
+      esc(r.sourceError)+" "+btn("重试",'data-action="sourceRetry"'):"正在读取作者实现…")+"</div>";
+    if(!r.sourceError&&!r.sourceLoading){
+      r.sourceLoading=true;
+      const sources=INDEX.sources;
+      Promise.all(groups.map(packet)).then(async packets=>{
+        const available=Object.assign({},...packets);
+        for(const h of missing){
+          if(typeof available[h]!=="string"||await sha(new TextEncoder().encode(available[h]))!==h)
+            throw new Error("作者源码与版本指纹不符。");
+          sources[h]=available[h];
+        }
+      }).catch(e=>{r.sourceError=e.message;}).finally(()=>{
+        r.sourceLoading=false;
+        if(!pending&&current()===r&&state.activeTab==="author")renderAll();
+      });
+    }
+    return true;
+  }
+  async function initQuick(bytes,read){
+    const book=await unpack(bytes,startHash);
+    if(book.schema!=="cfg20/startup/1"||book.releaseSha!=="ef8092a16d149bb01b54ecd8b9bc7fad6897121dc61e43e3eb825c0720bcd68f"||
+      book.release.version!==3||book.release.partial||book.index.revision!==book.release.taskCommit||
+      book.cards.length!==book.release.counts.all.total||
+      book.cards.reduce((n,r)=>n+r.vs.length,0)!==book.release.counts.variants)
+      throw new Error("目录、作者清单与编译器版本不匹配。");
+    release=book.release;
+    partRead=read;
+    quick=book;
+    DATA={...book.common,records:book.cards.map(r=>r.archiveRow)};
+    initFull({...book.index,items:Object.fromEntries(book.cards.map(r=>[r.id,r])),sources:{}});
   }
   const oldRows=()=>[...(DATA.structuralExamples||[]),...DATA.trials,...(DATA.authorModels||DATA.nativeCases||[]),...(DATA.importCases||[]),...DATA.examples,DATA.reference];
   const allRows=()=>[...allSource,...oldRows()];
@@ -799,7 +905,7 @@ a{color:var(--l2)}
       if(state.proof==="cross"&&!r.crossCount)return false;
       if(state.proof==="feature"&&!r.forwardCount)return false;
       if(state.proof==="flat"&&!r.flatCount)return false;
-      if(state.proof==="gap"&&!(r.missing||r.excluded||r.vs?.some(v=>!v.cross&&!["exact","flat","feature"].includes(v.state))))return false;
+      if(state.proof==="gap"&&!(typeof r.gap==="boolean"?r.gap:r.missing||r.excluded||r.vs?.some(v=>!v.cross&&!["exact","flat","feature"].includes(v.state))))return false;
       if(state.proof==="old"&&(!r.old||!["both","incomplete","backend","open_slot"].includes(r.old.category)))return false;
       if(state.motifFilter&&!r.active.includes(state.motifFilter)&&!r.motifs[state.motifFilter])return false;
       if(!terms.length)return true;
@@ -866,6 +972,7 @@ a{color:var(--l2)}
     const reference=v?.referenceSHA;
     const extraRef=reference&&![r.author,v?.implementation,v?.upstream].includes(reference)&&sr(reference)?code("CPU 对照使用的作者声明",reference,"reference",null):"";
     if(active==="author"){
+      if(quick&&sourceFiles(r,box))return true;
       const anchor=v?.line||v?.errorLine;
       const head=r.initialization?`<div class="facts">${esc(problem)}　${btn("查看关联模型 B0162",'data-action="initModel"')}</div>`:(!r.view&&!r.loading||v?.why)?`<div class="issue">${esc(v?badgeStatus(r):r.fam)}　${esc(problem)}</div>`:"";
       const paths=`<div class="pathline">${esc(r.path)}</div>`;
@@ -909,7 +1016,17 @@ a{color:var(--l2)}
     return false;
   }
 
-  function selectFull(base,idx,keep=false,archive=false,preferAlt=false){
+  function selectFull(base,idx,keep=false,archive=false,preferAlt=false,loaded=null){
+    pending=null;
+    if(quick){
+      const bundle=loaded||quick.warm[base.id]||pageCache.get(base.packet)?.[base.id];
+      if(!bundle){
+        if(!archive&&base.pages[idx]>=0)shard(partName(base.pages[idx]));
+        return waitForRecord(base,()=>packet(base.packet),
+          page=>selectFull(base,idx,keep,archive,preferAlt,page[base.id]));
+      }
+      base=bindRecord(base,bundle);
+    }
     const serial=++generation;
     if(!archive&&base?.key){
       try{history.replaceState(null,"","#"+base.key+(base.vs[idx]?"-"+idx+(preferAlt?"-motif":""):""));}catch(_){}
@@ -926,11 +1043,11 @@ a{color:var(--l2)}
     if(!archive&&!v?.blob&&state.activeTab!=="evidence")state.activeTab="author";
     if(archive&&["author","evidence"].includes(state.activeTab))state.activeTab="diagram";
     if(archive||!v?.blob)return;
-    loadView(v).then(g=>{
+    loadView(v,base.bundle?.inline).then(g=>{
       if(serial!==generation)return;
       r.view=makeView(g,v.labels);r.py=g.code;
-      r.available=DATA.alternateSources?.[v.docSHA];
-      r.review=DATA.cpuReviews?.[v.docSHA];
+      r.available=(base.bundle||DATA).alternateSources?.[v.docSHA];
+      r.review=(base.bundle||DATA).cpuReviews?.[v.docSHA];
       r.loading=false;
       if(!r.view.nodes.length)throw new Error("缺少决策节点。");
       if(preferAlt&&r.available)useWriting(r,true);
@@ -967,7 +1084,7 @@ a{color:var(--l2)}
     const rank=r=>ordered.includes(r.key)?ordered.indexOf(r.key):50;
     allSource=Object.values(index.items).map(item=>{
       const old=files.get(item.id);
-      if(!old||!Object.hasOwn(INDEX.sources,item.author))throw new Error("找不到作者原件。");
+      if(!old||(!quick&&!Object.hasOwn(INDEX.sources,item.author)))throw new Error("找不到作者原件。");
       const lookup=[item.id,item.name,item.path,item.task,item.search,item.fam,item.domain,item.entry,...item.vs.map(v=>v.label),...old.active,...old.l3].join(" ").toLowerCase();
       return {...item,full:true,lookup,active:old.active,motifs:old.motifs,archiveRow:old};
     }).sort((a,b)=>rank(a)-rank(b)||a.key.localeCompare(b.key));
@@ -976,7 +1093,7 @@ a{color:var(--l2)}
     if(groupOf(initial)!=="model")state.domainFilter=groupOf(initial);
     const n=Number(wanted?.[2]);
     selectFull(initial,Number.isInteger(n)&&initial.vs[n]?n:initial.preferred,false,false,!!wanted?.[3]);
-    renderAll();
+    if(pending||!selected?.loading||!selected?.bundle?.inline?.[selected.choice?.blob?.[3]])renderAll();
     $("authGate").hidden=true;
   }
 
@@ -1320,6 +1437,14 @@ a{color:var(--l2)}
       const idx=q?base.vs.findIndex(v=>v.label.toLowerCase().includes(q)):-1;
       return selectFull(base,idx===-1?base.preferred:idx,keep,Boolean(state.motifFilter));
     }
+    pending=null;
+    if(quick&&!examplesLoaded&&!(DATA.structuralExamples||[]).some(r=>r.id===id)){
+      const card=[...oldRows(),...DATA.authorVariants].find(r=>r.id===id);
+      if(!card)return;
+      return waitForRecord(card,()=>packet("examples.json.gz"),more=>{
+        DATA=validate({...DATA,...more});examplesLoaded=true;pickRow(id,keep);
+      });
+    }
     generation++;selected=null;state.tokenPage=0;
     if(["author","evidence"].includes(state.activeTab))state.activeTab="diagram";
     state.activeId=id;state.showL4=false;state.hideAllParams=false;
@@ -1335,6 +1460,7 @@ a{color:var(--l2)}
   }
   function renderAll(){
     if(!DATA)return;
+    if(pending){pendingScreen();return;}
     if(!dict.size)for(const m of library())dict.set(m.id,m);
     if(!state.activeId)pickRow(DATA.trials[0].id);
     const r=getActiveRecord();
@@ -1351,7 +1477,8 @@ a{color:var(--l2)}
     $("btnToggleL4").classList.toggle("active",state.showL4);
     $("zoomLabel").textContent=Math.round(state.zoom*100)+"%";
     const old=[$("decision"),$("topology")].map(el=>el&&[el.scrollTop,el.scrollLeft]);
-    renderTabBody(r,r.view?layoutRecord(r):{view:null,treeNodes:[]});
+    const needsLayout=state.activeTab==="diagram"||state.activeTab==="json";
+    renderTabBody(r,r.view&&needsLayout?layoutRecord(r):{view:graph(r),treeNodes:[]});
     if(state.activeTab==="diagram"){
       [$("decision"),$("topology")].forEach((el,i)=>{if(el&&old[i]){el.scrollTop=old[i][0];el.scrollLeft=old[i][1];}});
     }
@@ -1414,7 +1541,9 @@ a{color:var(--l2)}
     if(!DATA)return;
     const b=ev.target.closest("button,[data-toggle-motif],[data-toggle-detail],.tree-node-g");
     if(!b)return;
+    if(pending&&b.dataset.action==="retry"){pending.retry();return;}
     const r=getActiveRecord(),v=graph(r),d=b.dataset;
+    if(d.action==="sourceRetry"){r.sourceError=null;renderAll();return;}
     if(d.copy){
       const text=({author:()=>INDEX.sources[r.author],impl:()=>INDEX.sources[r.choice.implementation],upstream:()=>INDEX.sources[r.choice.upstream],
         reference:()=>INDEX.sources[r.choice.referenceSHA],result:()=>pretty(r.initialization||r.choice?.numpy||r.choice?.cross||r.choice?.result),json:()=>v.source,mermaid:()=>v.mermaid,visibleTree:()=>treeText(layoutRecord(r).treeNodes),python:()=>r.py,generated:()=>r.generated,trainer:()=>r.full?(r.choice?.host_validation==="gradient"?INDEX.gradHost:INDEX.host).files["trainer.py"]:r.trial.trainer,val:()=>r.full?(r.choice?.host_validation==="gradient"?INDEX.gradHost:INDEX.host).files["val.py"]:r.trial.val,
@@ -1523,14 +1652,6 @@ a{color:var(--l2)}
     if(payload.meta.exportVersion!==2||payload.meta.library.total!==payload.motifReport.per_motif_stats.length||payload.examples.length!==payload.meta.library.cpu||!payload.trials.length)throw new Error("工作台与数据版本不一致，请刷新。");
     return payload;
   }
-  function decode64(id){
-    const el=document.getElementById(id);
-    if(!el)throw new Error("缺少工作台资源 "+id);
-    const b=atob(el.textContent);
-    const data=new Uint8Array(b.length);
-    for(let i=0;i<b.length;i++)data[i]=b.charCodeAt(i);
-    return data;
-  }
   async function loadRelease(m,read,local=false) {
     if(!m||m.version!==3||!/^[a-f0-9]{40}$/.test(m.taskCommit)||m.partial&&!local)throw new Error("未找到完整数据。");
     release=m;
@@ -1543,48 +1664,62 @@ a{color:var(--l2)}
   }
   async function unlockWithGitHubToken(){
     const repo="MetaCircleAI/cfg-baselines-1197";
+    const pin="497feed0ca24a96cf0dbe6d09f402eae831c98f8";
     const input=$("ghTokenInput"),tok=input.value.trim();
     const err=$("authErrorMsg"),button=$("btnAuthUnlock");
     if(button.disabled||DATA)return;
     if(!tok){err.textContent="请输入 GitHub 只读令牌";err.hidden=false;return;}
     input.value="";button.disabled=true;err.hidden=true;
-    button.textContent="正在验证仓库权限…";
+    button.textContent="正在验证权限并读取目录…";
     try{
       const get=async(path,raw=false)=>{
-        const r=await fetch("https://api.github.com/repos/"+repo+path,{headers:{Authorization:"Bearer "+tok,Accept:raw?"application/vnd.github.raw":"application/vnd.github+json"},cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer"});
-        if(!r.ok)throw new Error("读取私有仓库失败（HTTP "+r.status+"），请核对 Contents 只读权限。");
-        return r;
+        const controller=new AbortController();
+        const timeout=setTimeout(()=>controller.abort(),raw?90000:30000);
+        try{
+          const r=await fetch("https://api.github.com/repos/"+repo+path,{headers:{Authorization:"Bearer "+tok,Accept:raw?"application/vnd.github.raw":"application/vnd.github+json"},cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal:controller.signal});
+          if(!r.ok)throw new Error("读取私有仓库失败（HTTP "+r.status+"），请核对 Contents 只读权限。");
+          return await (raw?r.arrayBuffer():r.json());
+        }catch(e){
+          if(e.name==="AbortError")throw new Error("读取超时，请重试。");
+          throw e;
+        }finally{clearTimeout(timeout);}
       };
-      const info=await (await get("")).json();
-      if(!info.private||info.full_name.toLowerCase()!==repo.toLowerCase()||info.default_branch!=="main")throw new Error("数据仓库身份不符");
-      const rev=(await (await get("/commits/main")).json()).sha;
-      if(!/^[a-f0-9]{40}$/.test(rev))throw new Error("私有仓库版本异常。");
-      button.textContent="正在加载工作台…";
-      const download=async(name)=>{
-        if(!/^(?:manifest\.json|index\.json\.gz|workbench\.json\.gz|part-\d{3}\.bin)$/.test(name))throw new Error("未知文件");
-        const dir=name==="workbench.json.gz"?"cfg20":"cfg20-full";
+      const download=(name,rev)=>{
+        const fast=/^(?:start|examples|(?:rows|sources)-\d{3})\.json\.gz$/.test(name);
+        if(!fast&&!/^(?:manifest\.json|index\.json\.gz|workbench\.json\.gz|part-\d{3}\.bin)$/.test(name))throw new Error("未知文件");
+        const dir=fast?"cfg20-fast":name==="workbench.json.gz"?"cfg20":"cfg20-full";
         return get("/contents/dataset/"+dir+"/"+name+"?ref="+rev,true);
       };
-      const m=await (await download("manifest.json")).json();
-      await loadRelease(m,async name=>(await download(name)).arrayBuffer());
+      // Fetch in parallel. Do not expose any bytes before access, identity,
+      // current default branch and the startup fingerprint all check out.
+      const [info,head,bytes]=await Promise.all([
+        get(""),get("/git/ref/heads/main"),download("start.json.gz",pin)
+      ]);
+      if(!info.private||info.full_name?.toLowerCase()!==repo.toLowerCase()||info.default_branch!=="main")
+        throw new Error("数据仓库身份不符");
+      const rev=head.object?.sha;
+      if(head.ref!=="refs/heads/main"||head.object?.type!=="commit"||!/^[a-f0-9]{40}$/.test(rev))
+        throw new Error("私有仓库版本异常。");
+      if(rev!==pin){
+        const current=await download("manifest.json",rev);
+        if(await sha(current)!=="ef8092a16d149bb01b54ecd8b9bc7fad6897121dc61e43e3eb825c0720bcd68f"){
+          // A new full export may arrive before its derived catalogue.
+          button.textContent="数据已更新，正在校验新版本…";
+          await loadRelease(JSON.parse(new TextDecoder().decode(current)),name=>download(name,rev));
+          return;
+        }
+      }
+      await initQuick(bytes,name=>download(name,pin));
     }catch(ex){
-      DATA=null;cache.clear();err.textContent=ex.message;err.hidden=false;
+      DATA=null;quick=null;pending=null;generation++;cache.clear();pageCache.clear();transfers.clear();dict.clear();
+      err.textContent=ex.message;err.hidden=false;
     }finally{button.textContent="验证权限并打开工作台";button.disabled=false;}
   }
-  const offline=$("release");
-  if(offline){
-    $("authGate").hidden=true;
-    const manifest=JSON.parse(new TextDecoder().decode(decode64("release")));
-    loadRelease(manifest,async name=>decode64(name),true).catch(err=>{
-      $("recTitle").textContent="加载失败";
-      $("tabContent").textContent=err.message;
-    });
-  }else{
-    $("ghTokenInput").addEventListener("keydown",ev=>{if(ev.key==="Enter")unlockWithGitHubToken();});
-    $("btnAuthUnlock").addEventListener("click",unlockWithGitHubToken);
-    $("authGate").hidden=false;
-  }
+  $("ghTokenInput").addEventListener("keydown",ev=>{if(ev.key==="Enter")unlockWithGitHubToken();});
+  $("btnAuthUnlock").addEventListener("click",unlockWithGitHubToken);
+  $("authGate").hidden=false;
 })();
 </script>
+
 </body>
 </html>
